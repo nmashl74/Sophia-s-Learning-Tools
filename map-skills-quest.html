@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Map Skills Quest</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+[hidden]{display:none!important}
+/* Layout: one "scene" at a time, like a storybook page, with a progress trail of stars on top */
+:root{
+  --bg:#F6F4FB; --card:#FFFFFF; --ink:#23263F; --muted:#5A5D7C; --line:#DCD7EC;
+  --accent:#8A3FA0; --accent-soft:#F1E4F6;
+  --contact:#D9622B; --contact-soft:#FDEBDD;
+  --gap:#3563C9; --gap-soft:#E3EBFB;
+  --good:#23824F; --good-soft:#DDF3E6; --try:#B4441A; --try-soft:#FDE8DD;
+  --star:#E9A800;
+  --f-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Lexend","Verdana",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17162A; --card:#222039; --ink:#EEEAF7; --muted:#ABA6C6; --line:#3A3656;
+  --accent:#D49BE6; --accent-soft:#352A45;
+  --contact:#F29A68; --contact-soft:#3B2A22;
+  --gap:#8FB0F5; --gap-soft:#23304F;
+  --good:#6FD39B; --good-soft:#1F3A2C; --try:#F59E6B; --try-soft:#40281D;
+  --star:#FFC933; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17162A; --card:#222039; --ink:#EEEAF7; --muted:#ABA6C6; --line:#3A3656;
+  --accent:#D49BE6; --accent-soft:#352A45;
+  --contact:#F29A68; --contact-soft:#3B2A22;
+  --gap:#8FB0F5; --gap-soft:#23304F;
+  --good:#6FD39B; --good-soft:#1F3A2C; --try:#F59E6B; --try-soft:#40281D;
+  --star:#FFC933; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:19px;line-height:1.65;letter-spacing:.02em;word-spacing:.08em}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.2;text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:1.9rem}
+h2{font-size:1.6rem}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand small{display:block;font-size:.8rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.trail{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.trail li{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-family:var(--f-display);font-weight:600;color:var(--muted);background:var(--card)}
+.trail li.on{border-color:var(--accent);color:var(--accent)}
+.trail li.done{background:var(--star);border-color:var(--star);color:#3a2a00}
+
+.scene{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px 22px;display:grid;gap:20px}
+.scene-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:4px}
+.say-btn{border:2px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.say-btn[aria-pressed="true"]{background:var(--accent);color:var(--card)}
+
+.points{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.points li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--accent-soft)}
+.points .ico{font-size:1.5rem;line-height:1.2;flex:none}
+
+.kw{border:none;background:none;padding:0 2px;font-weight:600;color:var(--accent);text-decoration:underline dotted 2px;text-underline-offset:4px}
+.def{display:block;margin-top:6px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;font-size:.95rem}
+
+.mnemonic{border:2px dashed var(--accent);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.mnemonic .letters{display:flex;flex-wrap:wrap;gap:10px}
+.mnemonic .letters span{font-family:var(--f-display);font-size:1.15rem}
+.mnemonic b{font-size:1.5rem;color:var(--accent)}
+
+.task{display:grid;gap:12px}
+.task-title{font-family:var(--f-display);font-size:1.25rem;font-weight:600;display:flex;gap:8px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.qcard{border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;background:var(--card);transition:border-color .2s,background .2s}
+.qcard .what{display:flex;gap:12px;align-items:center}
+.qcard .pic{font-size:2.2rem;line-height:1;flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:var(--bg)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:500}
+.choice:hover{border-color:var(--accent)}
+.qcard.right{border-color:var(--good);background:var(--good-soft)}
+.qcard.wrong{animation:wob .35s}
+.fb{font-size:.95rem;min-height:0}
+.fb.good{color:var(--good);font-weight:600}
+.fb.try{color:var(--try);font-weight:600}
+@keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* sorting baskets */
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.basket{border-radius:16px;padding:12px;min-height:110px;display:flex;flex-direction:column;gap:8px}
+.basket h3{font-size:1.1rem;display:flex;gap:6px;align-items:center}
+.basket p.hint{font-size:.85rem;color:var(--muted)}
+.basket.touch{background:var(--contact-soft);border:2px solid var(--contact)}
+.basket.gapb{background:var(--gap-soft);border:2px solid var(--gap)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:4px 12px;font-size:.9rem;font-weight:600;background:var(--card)}
+.touch .chip{border:2px solid var(--contact)}
+.gapb .chip{border:2px solid var(--gap)}
+.choice.c-touch{border-color:var(--contact)}
+.choice.c-gap{border-color:var(--gap)}
+@media (max-width:480px){.baskets{grid-template-columns:1fr}}
+
+/* force meter */
+.meter{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.meter svg{width:150px;height:auto;max-width:100%}
+.toys{display:grid;gap:8px}
+.toy{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 12px;min-height:52px}
+.toy[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.toy .e{font-size:1.7rem}
+.toy small{display:block;color:var(--muted);font-size:.85rem}
+.reading{font-family:var(--f-display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+@media (max-width:480px){.meter{grid-template-columns:1fr;justify-items:center}.toys{width:100%}}
+
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+.btn{border:none;border-radius:14px;padding:12px 22px;font-family:var(--f-display);font-size:1.15rem;font-weight:600;min-height:52px}
+.btn.next{background:var(--accent);color:var(--card)}
+.btn.back{background:transparent;border:2px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.locked-note{font-size:.9rem;color:var(--muted);text-align:right}
+
+.finish{text-align:center;display:grid;gap:16px;justify-items:center}
+.big-stars{font-size:2.6rem;letter-spacing:.2em}
+.wordbank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wordbank span{background:var(--accent-soft);border-radius:999px;padding:6px 14px;font-weight:500}
+
+details.grownup{margin-top:24px;border-top:2px dashed var(--line);padding-top:14px;font-size:.9rem;color:var(--muted)}
+details.grownup summary{cursor:pointer;font-weight:600}
+details.grownup ul{padding-left:20px;margin:8px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* shared extras */
+.basket.ba{background:var(--contact-soft);border:2px solid var(--contact)}
+.basket.bb{background:var(--gap-soft);border:2px solid var(--gap)}
+.ba .chip{border:2px solid var(--contact)}
+.bb .chip{border:2px solid var(--gap)}
+.choice.c-a{border-color:var(--contact)}
+.choice.c-b{border-color:var(--gap)}
+.order-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.order-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--good-soft)}
+.order-list .num{font-family:var(--f-display);font-weight:600;color:var(--good);min-width:1.4em}
+.steps-pool{display:grid;gap:8px}
+.steps-pool .choice{text-align:left}
+.think{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 14px 14px 0;padding:12px 14px}
+.home{display:inline-block;margin-bottom:10px;font-family:var(--f-display);font-weight:600;color:var(--accent);text-decoration:none}
+.figure{display:grid;justify-items:center;gap:6px}
+.figure svg{width:100%;max-width:360px;height:auto}
+.figure .cap{font-size:.9rem;color:var(--muted);text-align:center}
+:root{--paper:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#F2EFF8}}
+:root[data-theme="dark"]{--paper:#F2EFF8}
+
+details.reminder{border:2px dashed var(--accent);border-radius:16px;padding:10px 14px}
+details.reminder summary{cursor:pointer;font-family:var(--f-display);font-weight:600;color:var(--accent);min-height:32px}
+details.reminder[open] summary{margin-bottom:10px}
+.trail{flex-wrap:wrap;gap:4px}
+.trail li{width:28px;height:28px;font-size:.8rem}
+.trail li.brk{flex-basis:100%;height:0;border:0;background:none}
+.trail li.lrn{border-style:dashed}
+.sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}
+.sum .box{display:grid;justify-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 8px;font-weight:600;font-size:.8rem}
+.sum .box.res{border-color:var(--good);background:var(--good-soft)}
+.sum .e{font-size:1.5rem}
+.sum b{font-family:var(--f-display);font-size:1.3rem;color:var(--accent)}
+.tbl{border-collapse:collapse;width:100%;max-width:420px;margin:0 auto;font-size:.95rem}
+.tbl caption{font-weight:600;margin-bottom:6px}
+.tbl th,.tbl td{border:2px solid var(--line);padding:8px 12px;text-align:left}
+.tbl th{background:var(--accent-soft)}
+.scorebox{display:grid;justify-items:center;background:var(--good-soft);border:2px solid var(--good);border-radius:18px;padding:12px 28px}
+.scorebox .n{font-family:var(--f-display);font-size:2.4rem;font-weight:700;color:var(--good);line-height:1.1}
+:root{--skin:#F6E3D3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--skin:#4A3A35}}
+:root[data-theme="dark"]{--skin:#4A3A35}
+.trail li.hunt{border-color:var(--good);border-style:dotted}
+.hunt-box{border:2px solid var(--good);background:var(--good-soft);border-radius:16px;padding:12px 16px;display:grid;gap:6px}
+.hunt-box b{font-family:var(--f-display)}
+.pg{display:inline-block;font-family:var(--f-display);font-weight:700;font-size:1.3rem;background:var(--card);border:2px solid var(--good);border-radius:10px;padding:0 10px;color:var(--good)}
+.tbl td.c{text-align:center}
+.trail{gap:3px}
+.trail li{width:26px;height:26px;font-size:.75rem}
+.qcard .pic svg{width:48px;height:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="index.html">🏠 All my pages</a>
+  <header class="top">
+    <div class="brand"><div><small>Geography · Unit 1 quest</small><h1>Map Skills Quest</h1></div></div>
+    <ol class="trail" id="trail" aria-label="Progress"></ol>
+  </header>
+  <main id="stage"></main>
+  <div class="nav">
+    <button class="btn back" id="back" type="button">← Back</button>
+    <div style="display:grid;gap:4px;justify-items:end">
+      <button class="btn next" id="next" type="button">Next →</button>
+      <span class="locked-note" id="lockNote"></span>
+    </div>
+  </div>
+  <details class="grownup">
+    <summary>For grown-ups</summary>
+    <p>A learning-and-practice page for Geography unit 1 (Mr Moore): using and interpreting maps. Follows Settlement Quest. No textbook or class material, so it uses standard KS3 map skills. Four short "Learn" pages (A–D), then 10 questions with hidden 💡 reminders, then an <b>Exercise book hunt</b>. Wrong answers give a hint, never the answer.</p>
+    <ul>
+      <li>Learn: A compass points ("Naughty Elephants Squirt Water"). B symbols and keys. C four-figure grid references ("along the corridor, then up the stairs"). D scale (1 cm = 1 km).</li>
+      <li>Q1 compass points. Q2 directions on Rabbit's map. Q3 read the symbols. Q4 grid references. Q5 true/false. Q6 how far (scale). Q7 Princess Pip's treasure map. Q8 read first or second sort. Q9 grid reference steps in order. Q10 word match.</li>
+      <li><b>Exercise book hunt:</b> she finds any map work and a key, compass or grid reference, then explains a map word to you. All answers count; not scored.</li>
+    </ul>
+    <p>To check: the map symbols are simplified versions of OS-style symbols, not exact OS ones. Not covered: six-figure grid references, contour lines, measuring with a ruler and scale bar, Norwich maps. If Mr Moore has taught any of these, a photo of her notes would let me add them.</p>
+  </details>
+</div>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const kw=(w,label)=>`<button type="button" class="kw" data-kw="${w}">${label||w}</button>`;
+const score={};
+const esc=t=>String(t).replace(/"/g,'&quot;');
+function qcard(id,pic,text,opts,ans,hint,why){
+  return `<div class="qcard" data-id="${id}" data-ans="${ans}" data-hint="${esc(hint)}"${why?` data-why="${esc(why)}"`:""}>
+    <div class="what"><span class="pic" aria-hidden="true">${pic}</span><span>${text}</span></div>
+    <div class="choices">${opts.map(o=>`<button type="button" class="choice" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>
+    <p class="fb" aria-live="polite"></p></div>`;
+}
+let BASKETS={a:{icon:"",label:""},b:{icon:"",label:""}};
+function baskets(a,b){
+  BASKETS={a,b};
+  return `<div class="baskets">
+    <div class="basket ba"><h3>${a.icon} ${a.label}</h3>${a.hint?`<p class="hint">${a.hint}</p>`:""}<div class="chips" id="bk-a"></div></div>
+    <div class="basket bb"><h3>${b.icon} ${b.label}</h3>${b.hint?`<p class="hint">${b.hint}</p>`:""}<div class="chips" id="bk-b"></div></div>
+  </div>`;
+}
+function sortCard(id,pic,chip,text,ans,hint){
+  return `<div class="qcard sort" data-id="${id}" data-ans="${ans}" data-chip="${esc(chip)}" data-hint="${esc(hint)}">
+    <div class="what"><span class="pic" aria-hidden="true">${pic}</span><span>${text}</span></div>
+    <div class="choices"><button type="button" class="choice c-a" data-v="a">${BASKETS.a.icon} ${BASKETS.a.short||BASKETS.a.label}</button><button type="button" class="choice c-b" data-v="b">${BASKETS.b.icon} ${BASKETS.b.short||BASKETS.b.label}</button></div>
+    <p class="fb" aria-live="polite"></p></div>`;
+}
+function orderTask(id,title){
+  return `<div class="task qcard order" data-id="${id}">
+    <div class="task-title">${title}</div>
+    <ol class="order-list"></ol><div class="steps-pool"></div><p class="fb" aria-live="polite"></p></div>`;
+}
+function initOrder(id,steps){
+  const card=stage.querySelector(`[data-id="${id}"]`), pool=card.querySelector(".steps-pool"), done=card.querySelector(".order-list"), fb=card.querySelector(".fb");
+  let next=0;
+  const sh=steps.map((s,i)=>[s,i]).sort(()=>Math.random()-.5);
+  if(sh[0][1]===0) sh.push(sh.shift());
+  pool.innerHTML=sh.map(([s,i])=>`<button type="button" class="choice ostep" data-i="${i}">${s[0]}</button>`).join("");
+  pool.addEventListener("click",e=>{
+    const b=e.target.closest(".ostep"); if(!b) return;
+    if(+b.dataset.i===next){
+      done.insertAdjacentHTML("beforeend",`<li><span class="num">${next+1}</span><span>${steps[next][0]}</span></li>`);
+      b.remove(); next++;
+      fb.className="fb good"; fb.textContent=next<steps.length?"✅ Yes! What comes next?":"✅ Perfect order! Great thinking.";
+      if(next===steps.length){card.classList.add("right");if(!(id in score))score[id]=!card.dataset.missed;updateNext();}
+    }else{
+      card.dataset.missed="1"; card.classList.remove("wrong"); void card.offsetWidth; card.classList.add("wrong");
+      fb.className="fb try"; fb.textContent="Good try! Hint: "+steps[next][1];
+    }
+  });
+}
+
+/* Book hunt: practise finding answers in the textbook */
+const huntHow=pg=>`<ul class="points">
+  <li><span class="ico">📖</span><span>Get your textbook. Turn to <span class="pg">${pg}</span></span></li>
+  <li><span class="ico">👀</span><span>Look at the headings, <b>bold words</b> and pictures.</span></li>
+  <li><span class="ico">☝️</span><span>Find the clue word. Read the sentence around it.</span></li>
+</ul>`;
+function huntScene(o){
+  return { tag:"Book hunt", hunt:true, title:"Find it in your textbook!",
+   say:o.say,
+   body:()=>`
+   <div class="hunt-box"><b>📖 Detective time!</b><span>${o.intro}</span></div>
+   ${huntHow(o.pages)}
+   <div class="cards">
+     ${qcard("h-0","📖",`Have you found ${o.pages}?`,[["y","Yes, I've found it!"]],"*","","✅ Great! Now hunt for the answers.")}
+     ${o.qs.map((q,i)=>qcard(`h-${i+1}`,q[0],q[1],q[2],q[3],q[4])).join("")}
+   </div>
+   <div class="think">🌟 Finding answers in your book is a real skill. You did it!</div>`};
+}
+
+const defs={
+  compass:"A tool that shows directions: north, east, south and west.",
+  "compass points":"The directions: north, east, south and west, and the ones in between.",
+  symbol:"A small picture or sign on a map that stands for something real.",
+  key:"The box on a map that tells you what each symbol means.",
+  "grid reference":"Numbers that tell you which square on a map to look in.",
+  "grid lines":"The lines that make squares on a map. Each line has a number.",
+  eastings:"The numbers along the bottom of the map. You read these first.",
+  northings:"The numbers up the side of the map. You read these second.",
+  scale:"Tells you how much smaller the map is than real life.",
+  "Ordnance Survey":"The people who make the UK's official maps. We say OS maps."
+};
+const hooks={};
+const remind=pts=>`<details class="reminder"><summary>💡 Stuck? Tap for a reminder</summary><ul class="points">${pts.map(p=>`<li><span class="ico">${p[0]}</span><span>${p[1]}</span></li>`).join("")}</ul></details>`;
+const svgWrap=(vb,label,inner,cap)=>`<div class="figure"><svg viewBox="${vb}" role="img" aria-label="${esc(label)}">${inner}</svg>${cap?`<span class="cap">${cap}</span>`:""}</div>`;
+const T=(x,y,t,a,s,c)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" font-family="Fredoka,sans-serif" font-size="${s||15}" font-weight="600" fill="${c||"var(--ink)"}">${t}</text>`;
+/* compass rose: hide = list of points to show as "?" */
+function compassPic(hide=[],cap){
+  const P={N:[150,28],NE:[226,58],E:[262,134],SE:[226,212],S:[150,246],SW:[74,212],W:[38,134],NW:[74,58]};
+  return svgWrap("0 0 300 270","Compass rose with north at the top, east on the right, south at the bottom and west on the left.",
+   `<circle cx="150" cy="128" r="70" fill="var(--accent-soft)" stroke="var(--line)" stroke-width="2"/>
+    <path d="M150 52 L162 128 L150 204 L138 128 Z" fill="var(--accent)"/>
+    <path d="M74 128 L150 116 L226 128 L150 140 Z" fill="var(--muted)"/>
+    <path d="M104 82 L150 128 L196 82 M104 174 L150 128 L196 174" stroke="var(--muted)" stroke-width="2" fill="none"/>
+    ${Object.entries(P).map(([k,[x,y]])=>T(x,y+6,hide.includes(k)?"?":k,"middle",k.length===1?20:15,k.length===1?"var(--accent)":"var(--ink)")).join("")}`,cap);
+}
+/* 4×4 grid map. Squares named by bottom-left corner: easting then northing */
+const PLACES=[["⛪",1,1],["🏰",2,3],["🌊",3,2],["🌳",4,4],["🎭",4,1],["🐇",1,4],["🦉",1,3]];
+function gridPic(o={}){
+  let g="";
+  for(let i=0;i<5;i++){
+    g+=`<line x1="${40+i*60}" y1="20" x2="${40+i*60}" y2="260" stroke="var(--line)" stroke-width="2"/>`;
+    g+=`<line x1="40" y1="${20+i*60}" x2="280" y2="${20+i*60}" stroke="var(--line)" stroke-width="2"/>`;
+    g+=T(40+i*60,280,"0"+(i+1),"middle",14,"var(--gap)");
+    g+=T(30,265-i*60,"0"+(i+1),"end",14,"var(--contact)");
+  }
+  const places=(o.places||PLACES).map(([e,x,y])=>`<text x="${10+60*x}" y="${290-60*y+12}" text-anchor="middle" font-size="34">${e}</text>`).join("");
+  const hl=o.hl?`<rect x="${40+(o.hl[0]-1)*60}" y="${260-o.hl[1]*60}" width="60" height="60" fill="#FFD84D" opacity=".45"/>`:"";
+  return svgWrap("0 0 300 295","A map with grid squares. Numbers 01 to 05 run along the bottom and up the side.",
+   `<rect x="40" y="20" width="240" height="240" fill="var(--card)"/>${hl}${g}${places}${T(292,16,"N↑","end",14,"var(--accent)")}`,o.cap||"");
+}
+const gridKey=`<table class="tbl"><caption>Key</caption><tr><td>⛪ church</td><td>🏰 castle</td><td>🌊 lake</td></tr><tr><td>🌳 wood</td><td>🎭 theatre</td><td>🐇 rabbit warren</td></tr><tr><td>🦉 owl's tree</td><td colspan="2">1 square = 1 km</td></tr></table>`;
+const sw=(inner)=>`<svg viewBox="0 0 70 40" width="70" height="40" aria-hidden="true">${inner}</svg>`;
+const SYM={
+  river:sw(`<path d="M4 22 q8 -10 16 0 t16 0 t16 0 t16 0" stroke="#3B8FD9" stroke-width="5" fill="none"/>`),
+  road:sw(`<line x1="4" y1="20" x2="66" y2="20" stroke="#D9462B" stroke-width="9"/>`),
+  rail:sw(`<line x1="4" y1="20" x2="66" y2="20" stroke="#23263F" stroke-width="4"/>${[12,24,36,48,60].map(x=>`<line x1="${x}" y1="13" x2="${x}" y2="27" stroke="#23263F" stroke-width="3"/>`).join("")}`),
+  church:sw(`<rect x="25" y="10" width="20" height="20" fill="#23263F"/><path d="M35 3 V37 M22 14 H48" stroke="#23263F" stroke-width="4"/>`),
+  wood:sw(`${[[18,22],[34,14],[50,22],[34,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#2E8B3E"/>`).join("")}`),
+  park:sw(`<rect x="22" y="6" width="28" height="28" rx="4" fill="#3563C9"/><text x="36" y="28" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#fff">P</text>`)
+};
+const symKey=`<table class="tbl"><caption>Key</caption>${[["river","river"],["road","main road"],["rail","railway"],["church","church"],["wood","wood"],["park","parking"]].map(r=>`<tr><td class="c">${SYM[r[0]]}</td><td>${r[1]}</td></tr>`).join("")}</table>`;
+const symOpts=[["ri","river"],["ro","main road"],["ra","railway"],["c","church"],["w","wood"],["p","parking"]];
+const dirOpts=[["n","north"],["e","east"],["se","south-east"],["ne","north-east"]];
+const refSteps=[
+  ["🔎 Find the square the thing is in.","First, find what you're looking for."],
+  ["↙️ Go to the bottom-left corner of that square.","Which corner of the square do we use?"],
+  ["➡️ Read the number along the bottom.","Along the corridor first…"],
+  ["⬆️ Read the number up the side.","…then up the stairs."],
+  ["✏️ Write the two numbers together, like 0203.","You have both numbers. What's left?"]
+];
+const scenes=[
+ { tag:"Learn A", learn:true, title:"Which way?",
+   say:"Let's remember first. A compass shows directions. The four main compass points are north, east, south and west. North is at the top of most maps. In between are north-east, south-east, south-west and north-west. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">🧭</span><span>A ${kw("compass")} shows directions.</span></li>
+     <li><span class="ico">⬆️</span><span>North, east, south, west. North is at the top of most maps.</span></li>
+     <li><span class="ico">↗️</span><span>In between: north-east (NE), south-east (SE), south-west (SW), north-west (NW).</span></li>
+   </ul>
+   ${compassPic([],"Go clockwise from the top: N, E, S, W.")}
+   <div class="mnemonic"><b>Memory trick 🐘</b><p><b>N</b>aughty <b>E</b>lephants <b>S</b>quirt <b>W</b>ater</p><p>North, East, South, West. Go round clockwise!</p></div>
+   <div class="cards">${qcard("ra-0","⬆️","On most maps, the top is…",[["n","north"],["s","south"],["e","east"]],"n","Naughty… is first, at the top.")}</div>`},
+
+ { tag:"Learn B", learn:true, title:"Symbols and keys",
+   say:"Maps use symbols. A symbol is a small picture or sign that stands for something real. The key tells you what each symbol means. Always check the key first. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">⛪</span><span>A ${kw("symbol")} is a small picture that stands for something real.</span></li>
+     <li><span class="ico">🔑</span><span>The ${kw("key")} tells you what each symbol means.</span></li>
+     <li><span class="ico">👀</span><span>Always check the key first!</span></li>
+   </ul>
+   ${symKey}
+   <div class="mnemonic"><b>Memory trick 🗝️</b><p>The <b>key</b> unlocks the map, like a key unlocks a castle door!</p></div>
+   <div class="cards">${qcard("rb-0","🔑","What tells you what the symbols mean?",[["k","the key"],["s","the scale"],["c","the compass"]],"k","It unlocks the map.")}</div>`},
+
+ { tag:"Learn C", learn:true, title:"Grid references",
+   say:"A grid reference tells you which square to look in. Use the bottom-left corner of the square. First read the number along the bottom. Then read the number up the side. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">🔢</span><span>A ${kw("grid reference")} tells you which square to look in.</span></li>
+     <li><span class="ico">↙️</span><span>Use the <b>bottom-left corner</b> of the square.</span></li>
+     <li><span class="ico">➡️</span><span>Read <b style="color:var(--gap)">along</b> the bottom first. Then <b style="color:var(--contact)">up</b> the side.</span></li>
+   </ul>
+   ${gridPic({places:[["🏰",2,3]],hl:[2,3],cap:"The castle is in square 0203: along 02, up 03."})}
+   <div class="mnemonic"><b>Memory trick 🏠</b><p>Go <b>along the corridor</b>, then <b>up the stairs</b>!</p></div>
+   <div class="cards">${qcard("rc-0","➡️","Which number do you read first?",[["a","along the bottom"],["u","up the side"]],"a","Along the corridor first…")}</div>`},
+
+ { tag:"Learn D", learn:true, title:"Scale",
+   say:"A map is much smaller than real life. The scale tells you how much smaller. For example, 1 centimetre on the map might be 1 kilometre in real life. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">🔍</span><span>A map is much smaller than real life.</span></li>
+     <li><span class="ico">📏</span><span>The ${kw("scale")} tells you how much smaller.</span></li>
+     <li><span class="ico">🔢</span><span>Example: 1 cm on the map = 1 km in real life.</span></li>
+   </ul>
+   <div class="sum"><span class="box">📏<b>1 cm</b>on the map</span><b>=</b><span class="box res">🚶<b>1 km</b>in real life</span></div>
+   <div class="sum"><span class="box">📏<b>3 cm</b></span><b>=</b><span class="box res">🚶<b>3 km</b></span></div>
+   <div class="mnemonic"><b>Memory trick 🐭</b><p>A map is the world shrunk down to mouse size. The <b>scale</b> tells you how much!</p></div>
+   <div class="cards">${qcard("rd-0","📏","The scale is 1 cm = 1 km. A road is 2 cm on the map. In real life it is…",[["2","2 km"],["1","1 km"],["20","20 km"]],"2","Each cm is 1 km. Count the cm.")}</div>
+   <div class="think">⭐ Great remembering! Now the 10 test questions. You can still tap 💡 if you get stuck.</div>`},
+
+ { tag:"Question 1", title:"Compass points",
+   say:"Look at the compass. Some points are hidden. Answer the questions.",
+   body:()=>`
+   ${remind([["🐘","Naughty Elephants Squirt Water: N, E, S, W, clockwise."],["↗️","The in-between ones join two names, like north-east."]])}
+   ${compassPic(["E","S","NE","W"],"Some points are hidden.")}
+   <div class="cards">
+     ${qcard("t1-0","↕️","Opposite north is…",[["s","south"],["e","east"],["w","west"]],"s","Squirt is at the bottom.")}
+     ${qcard("t1-1","➡️","Going clockwise, after north comes…",[["e","east"],["w","west"],["s","south"]],"e","Naughty Elephants…")}
+     ${qcard("t1-2","⬅️","West is on the…",[["l","left"],["r","right"]],"l","Water is the last one, on the other side from east.")}
+     ${qcard("t1-3","↗️","Between north and east is…",[["ne","north-east"],["nw","north-west"],["se","south-east"]],"ne","Join the two names together.")}
+   </div>`},
+
+ { tag:"Question 2", title:"Rabbit's map",
+   say:"Look at the map. North is at the top. Answer the direction questions.",
+   body:()=>`
+   ${remind([["⬆️","North is at the top. East is on the right."],["↘️","South-east is down and to the right."]])}
+   ${gridPic({cap:"North is at the top."})}${gridKey}
+   <div class="cards">
+     ${qcard("t2-0","🎭","The theatre is ___ of the church.",dirOpts,"e","Go from the church to the theatre. Which way do you go?")}
+     ${qcard("t2-1","🐇","The rabbit warren is ___ of the church.",dirOpts,"n","Start at the church. Go straight up.")}
+     ${qcard("t2-2","🌊","The lake is ___ of the castle.",dirOpts,"se","Start at the castle. The lake is down and to the right.")}
+     ${qcard("t2-3","🌳","The wood is ___ of the church.",dirOpts,"ne","Start at the church. Go up and to the right.")}
+   </div>`},
+
+ { tag:"Question 3", title:"Read the symbols",
+   say:"What does each map symbol stand for?",
+   body:()=>`
+   ${remind([["🔑","Check the key! (Look back at Learn B if you need to.)"],["🎨","Blue is often water. Green is often trees."]])}
+   <div class="cards">
+     ${qcard("t3-0",SYM.river,"What does this symbol show?",symOpts,"ri","A wiggly blue line. What is blue and wiggly?")}
+     ${qcard("t3-1",SYM.wood,"What does this symbol show?",symOpts,"w","Green blobs, like treetops.")}
+     ${qcard("t3-2",SYM.park,"What does this symbol show?",symOpts,"p","P for…")}
+     ${qcard("t3-3",SYM.rail,"What does this symbol show?",symOpts,"ra","It looks like a track with sleepers.")}
+   </div>`},
+
+ { tag:"Question 4", title:"Grid references",
+   say:"Use the grid to answer the questions. Remember: along the corridor, then up the stairs.",
+   body:()=>`
+   ${remind([["🏠","Along the corridor (bottom), then up the stairs (side)."],["↙️","Use the bottom-left corner of the square."]])}
+   ${gridPic()}${gridKey}
+   <div class="cards">
+     ${qcard("t4-0","🔢","What is in square 0203?",[["c","🏰 castle"],["l","🌊 lake"],["o","🦉 owl's tree"]],"c","Along 02, then up 03.")}
+     ${qcard("t4-1","🌊","What is the grid reference for the lake?",[["0302","0302"],["0203","0203"],["0303","0303"]],"0302","Along first! How far along is the lake?")}
+     ${qcard("t4-2","🔢","What is in square 0401?",[["t","🎭 theatre"],["w","🌳 wood"],["r","🐇 rabbit warren"]],"t","Along 04, up 01. That's the bottom row.")}
+   </div>`},
+
+ { tag:"Question 5", title:"True or false?",
+   say:"Read each sentence. Is it true or false?",
+   body:()=>`
+   ${remind([["🏠","Along the corridor, then up the stairs."],["🔑","The key explains the symbols."]])}
+   <div class="cards">
+     ${qcard("t5-0","⬆️","North is usually at the top of a map.",[["t","True"],["f","False"]],"t","Naughty is at the top.")}
+     ${qcard("t5-1","🏠","In a grid reference, you read up the side first.",[["t","True"],["f","False"]],"f","Corridor, then stairs.")}
+     ${qcard("t5-2","🔑","The key tells you what the symbols mean.",[["t","True"],["f","False"]],"t","It unlocks the map.")}
+     ${qcard("t5-3","📏","A map is bigger than real life.",[["t","True"],["f","False"]],"f","Think of the mouse-sized world.")}
+   </div>`},
+
+ { tag:"Question 6", title:"How far?",
+   say:"Use the scale to work out how far each place is in real life.",
+   body:()=>`
+   ${remind([["📏","Scale 1 cm = 1 km. So 4 cm = 4 km."],["🟦","On Rabbit's map, 1 square = 1 km."]])}
+   ${gridPic({cap:"1 square = 1 km."})}
+   <div class="cards">
+     ${qcard("t6-0","📏","Scale: 1 cm = 1 km. The path to the ballet school is 4 cm on the map. How far is it in real life?",[["4","4 km"],["1","1 km"],["40","40 km"]],"4","Each cm is 1 km.")}
+     ${qcard("t6-1","🎭","On Rabbit's map, 1 square = 1 km. How far is the church from the theatre?",[["3","3 km"],["4","4 km"],["1","1 km"]],"3","Count the squares you jump from the church to the theatre.")}
+     ${qcard("t6-2","🐇","How far is the church from the rabbit warren?",[["3","3 km"],["2","2 km"],["5","5 km"]],"3","Count the squares going up.")}
+   </div>`},
+
+ { tag:"Question 7", title:"Princess Pip's treasure",
+   say:"Princess Pip has a treasure map. She starts at the church. Follow her steps on the map.",
+   body:()=>`
+   <div class="think">👸🗺️ Princess Pip starts at the church ⛪. She follows the clues on her treasure map.</div>
+   ${remind([["⬆️","North = up. East = right."],["🔢","Count one square at a time."]])}
+   ${gridPic()}${gridKey}
+   <div class="cards">
+     ${qcard("t7-0","⬆️","Clue 1: go 2 squares north. Who does she meet?",[["o","🦉 the owl"],["r","🐇 the rabbits"],["c","🏰 the castle"]],"o","Start at the church. Count 2 squares up.")}
+     ${qcard("t7-1","➡️","Clue 2: now go 1 square east. Where is she?",[["c","🏰 the castle"],["l","🌊 the lake"],["t","🎭 the theatre"]],"c","From the owl, 1 square to the right.")}
+     ${qcard("t7-2","🔢","The treasure is buried here! What is the grid reference?",[["0203","0203"],["0302","0302"],["0103","0103"]],"0203","Along the corridor, then up the stairs.")}
+   </div>`},
+
+ { tag:"Question 8", title:"First or second?",
+   say:"When you give a grid reference, which comes first? Sort them.",
+   body:()=>`
+   ${remind([["🏠","Along the corridor first, then up the stairs."]])}
+   <div class="task">
+     <div class="task-title">Read first or read second? Tap a basket.</div>
+     ${baskets({icon:"1️⃣",label:"Read first",short:"First"},{icon:"2️⃣",label:"Read second",short:"Second"})}
+     <div class="cards">${[
+       ["➡️","Along the bottom","The numbers along the bottom","a","Corridor first…"],
+       ["⬆️","Up the side","The numbers up the side","b","Stairs after the corridor."],
+       ["🏠","Corridor","Along the corridor","a","You walk in before you climb."],
+       ["🪜","Stairs","Up the stairs","b","You can't climb before you've walked in!"]
+     ].map((c,i)=>sortCard(`t8-${i}`,c[0],c[1],c[2],c[3],c[4])).join("")}</div>
+   </div>`},
+
+ { tag:"Question 9", title:"How to give a grid reference",
+   say:"Put the steps in order for giving a four-figure grid reference.",
+   body:()=>`
+   ${remind([["↙️","Use the bottom-left corner."],["🏠","Along the corridor, then up the stairs."]])}
+   ${orderTask("t9-order","Put the steps in order. Tap step 1 first.")}`,
+   after:()=>initOrder("t9-order",refSteps)},
+
+ { tag:"Question 10", title:"Word match",
+   say:"Last one! Match each meaning to the right word.",
+   body:()=>`
+   ${remind([["🔑","Key: unlocks the map."],["📏","Scale: how much smaller."]])}
+   <div class="cards">
+     ${qcard("t10-0","🔑","The box that tells you what the symbols mean.",[["k","key"],["s","scale"],["g","grid reference"]],"k","It unlocks the map.")}
+     ${qcard("t10-1","📏","Tells you how much smaller the map is than real life.",[["s","scale"],["k","key"],["c","compass"]],"s","1 cm = 1 km.")}
+     ${qcard("t10-2","🔢","Numbers that tell you which square to look in.",[["g","grid reference"],["sy","symbol"],["c","compass"]],"g","Like 0203.")}
+     ${qcard("t10-3","⛪","A small picture on a map that stands for something real.",[["sy","symbol"],["k","key"],["s","scale"]],"sy","Like a blue wiggly line for a river.")}
+   </div>`},
+
+ { tag:"Book hunt", hunt:true, title:"Find it in your exercise book!",
+   say:"Book hunt! There is no geography textbook, so get your geography exercise book. Find any work on maps. Look at the headings, key words and diagrams. Then answer the questions.",
+   body:()=>`
+   <div class="hunt-box"><b>📒 Detective time!</b><span>No textbook in Geography, so your <b>exercise book</b> is your book!</span></div>
+   <ul class="points">
+     <li><span class="ico">📒</span><span>Get your geography exercise book.</span></li>
+     <li><span class="ico">🔎</span><span>Find any work on <b>maps</b>. Look at the dates and titles.</span></li>
+     <li><span class="ico">☝️</span><span>Look for a map, a key or a compass.</span></li>
+   </ul>
+   <div class="cards">
+     ${qcard("h-0","📒","Have you found some map work?",[["y","Yes, I've found it!"],["n","There isn't any yet"]],"*","","✅ Great checking! If there's none yet, look for any map in your book.")}
+     ${qcard("h-1","🔎","What can you find? Tap one.",[["k","🔑 a key"],["c","🧭 a compass"],["g","🔢 a grid reference"],["o","❓ something else"]],"*","","✅ Well spotted! Detectives find clues in their own notes too.")}
+     ${qcard("h-2","🗣️","Find one map word in your book. Tell a grown-up what it means.",[["d","I've done it!"],["l","I'll tell them later"]],"*","","✅ Brilliant. Explaining a word is the best way to remember it.")}
+   </div>
+   <div class="think">🌟 Your exercise book is full of your own learning. Using it is a real skill!</div>`},
+
+ { tag:"Finish", title:"Quest complete!", say:"Well done! You finished the whole quest and the book hunt. Here are the words you used.",
+   body:()=>{
+     const ks=Object.keys(score).filter(k=>!/^[rh]/.test(k)), tot=ks.length, first=ks.filter(k=>score[k]).length;
+     return `
+   <div class="finish">
+     <div class="big-stars" aria-hidden="true">⭐⭐⭐⭐⭐</div>
+     <p><b>Fantastic effort!</b> You kept going right to the end.</p>
+     <div class="scorebox"><span class="n">${first} / ${tot}</span><span>right first time</span></div>
+     <p>📒 And you searched your own notes. Super geographer work!</p>
+     <p>Every hint you used and fixed is learning too. 💪</p>
+     <p>Tap a word to check what it means:</p>
+     <div class="wordbank">${["compass","compass points","symbol","key","grid reference","eastings","northings","scale"].map(w=>kw(w)).join("")}</div>
+     <p style="color:var(--muted)">Tell a grown-up: draw a tiny map of your bedroom with a key!</p>
+   </div>`}}
+];
+
+
+const praise=["Yes! Great thinking.","Spot on!","Brilliant!","You got it!","Super work!"];
+let cur=0;
+const stage=$("#stage"), trail=$("#trail");
+function render(){
+  const s=scenes[cur]; stopSpeech();
+  stage.innerHTML=`<section class="scene" aria-labelledby="st">
+    <div class="scene-head"><div><span class="tag">${s.tag}</span><h2 id="st">${s.title}</h2></div>
+    ${canSpeak?`<button type="button" class="say-btn" id="say" aria-pressed="false">🔊 Read to me</button>`:""}</div>
+    ${s.body()}</section>`;
+  if(cur===scenes.length-1) setTimeout(markDone,0);
+  if(s.after) s.after();
+  const nL=scenes.filter(x=>x.learn).length;
+  trail.innerHTML=scenes.map((x,i)=>`<li class="${x.learn?"lrn":""}${x.hunt?" hunt":""} ${i<cur?"done":""} ${i===cur?"on":""}" aria-current="${i===cur?"step":"false"}">${x.learn?x.tag.slice(-1):x.hunt?"📖":(i===scenes.length-1?"★":i+1-nL)}</li>${i===nL-1?'<li class="brk" aria-hidden="true"></li>':""}`).join("");
+  $("#back").disabled=cur===0; $("#next").hidden=cur===scenes.length-1;
+  updateNext(); window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+}
+function remaining(){return [...stage.querySelectorAll(".qcard")].filter(c=>!c.classList.contains("right")).length}
+function updateNext(){const left=remaining();$("#next").disabled=left>0;$("#lockNote").textContent=left>0?`${left} left to try`:"";}
+stage.addEventListener("click",e=>{
+  const k=e.target.closest(".kw"); if(k){toggleDef(k);return;}
+  const c=e.target.closest(".choice:not(.ostep)"); if(c){answer(c);return;}
+  if(e.target.closest("#say")) speak();
+});
+function toggleDef(k){
+  const nx=k.nextElementSibling;
+  if(nx&&nx.classList.contains("def")){nx.remove();return;}
+  const d=document.createElement("span"); d.className="def"; d.textContent=defs[k.dataset.kw]||""; k.after(d);
+}
+function answer(btn){
+  const card=btn.closest(".qcard"); if(!card||card.dataset.ans===undefined||card.classList.contains("right"))return;
+  const fb=card.querySelector(".fb"), any=card.dataset.ans==="*";
+  if(any||btn.dataset.v===card.dataset.ans){
+    card.classList.add("right"); fb.className="fb good"; if(!(card.dataset.id in score))score[card.dataset.id]=!card.dataset.missed;
+    fb.textContent=any?(card.dataset.why||"✅ Thank you for choosing."):("✅ "+praise[Math.floor(Math.random()*praise.length)]+(card.dataset.why?" "+card.dataset.why:""));
+    card.querySelectorAll(".choice").forEach(b=>{b.disabled=true;if(b!==btn)b.style.opacity=.4});
+    if(card.classList.contains("sort")){
+      const chip=document.createElement("span"); chip.className="chip"; chip.textContent=card.dataset.chip;
+      $("#bk-"+card.dataset.ans).appendChild(chip);
+    }
+    if(card.dataset.on) (hooks[card.dataset.on]||(()=>{}))(btn.dataset.v,card);
+    updateNext();
+  }else{
+    card.dataset.missed="1"; card.classList.remove("wrong"); void card.offsetWidth; card.classList.add("wrong");
+    fb.className="fb try"; fb.textContent="Good try! Hint: "+card.dataset.hint;
+  }
+}
+const canSpeak=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+function stopSpeech(){try{if(canSpeak)speechSynthesis.cancel()}catch(e){}}
+function speak(){
+  const b=$("#say");
+  try{
+    if(speechSynthesis.speaking){stopSpeech();b.setAttribute("aria-pressed","false");return;}
+    const u=new SpeechSynthesisUtterance(scenes[cur].title+". "+scenes[cur].say);
+    const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang)); if(v)u.voice=v;
+    u.lang="en-GB"; u.rate=.85; u.onend=()=>b&&b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-pressed","true"); speechSynthesis.speak(u);
+  }catch(e){b.textContent="Sound not available";b.disabled=true;}
+}
+$("#next").addEventListener("click",()=>{if(cur<scenes.length-1){cur++;render();}});
+$("#back").addEventListener("click",()=>{if(cur>0){cur--;render();}});
+/* progress: remember finished pages on this phone, and let her tell a grown-up */
+let logged=false;
+function finishScore(){try{if(typeof score==="undefined")return "";const ks=Object.keys(score).filter(k=>!/^[rh]/.test(k));return ks.length?ks.filter(k=>score[k]).length+"/"+ks.length:"";}catch(e){return ""}}
+function markDone(){
+  const s=finishScore(), page=location.pathname.split("/").pop()||"";
+  if(!logged){logged=true;
+    try{const L=JSON.parse(localStorage.getItem("sophia-log")||"[]");L.push({p:page,t:document.title,at:new Date().toISOString(),s});localStorage.setItem("sophia-log",JSON.stringify(L.slice(-300)));}catch(e){}
+  }
+  const f=document.querySelector("#stage .finish"); if(!f||f.querySelector(".tell"))return;
+  f.insertAdjacentHTML("beforeend",`<button type="button" class="btn next tell">📨 Tell a grown-up I finished</button><p class="fb tellfb" aria-live="polite"></p>`);
+  f.querySelector(".tell").addEventListener("click",async()=>{
+    const d=new Date().toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    const msg=`🌟 Sophia finished "${document.title}" on ${d}.`+(s?` Score: ${s} right first time.`:"");
+    const fb=f.querySelector(".tellfb");
+    try{if(navigator.share){await navigator.share({text:msg});fb.className="fb good tellfb";fb.textContent="✅ Sent! Well done.";return;}}catch(e){if(e&&e.name==="AbortError")return;}
+    try{await navigator.clipboard.writeText(msg);fb.className="fb good tellfb";fb.textContent="✅ Copied! Paste it into a message to a grown-up.";}catch(e){fb.className="fb tellfb";fb.textContent=msg;}
+  });
+}
+render();
+})();
+
+</script>
+</body>
+</html>
