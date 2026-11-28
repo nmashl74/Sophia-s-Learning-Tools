@@ -59,6 +59,9 @@ h1{font-size:2rem;text-wrap:balance}
 .log summary{cursor:pointer;font-weight:600}
 .log table{border-collapse:collapse;width:100%;margin-top:8px}
 .log td,.log th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.shelf{margin-top:22px;border:3px dashed var(--star,#E9A800);border-radius:20px;padding:12px 16px}
+.shelf summary{cursor:pointer;font-family:var(--f-display);font-weight:600;font-size:1.2rem;min-height:44px;display:flex;align-items:center}
+.shelf p{margin:4px 0 12px;color:var(--muted);font-size:.95rem}
 .log .clear{margin-top:10px;font:inherit;border:2px solid var(--line);background:transparent;color:inherit;border-radius:10px;padding:4px 12px;cursor:pointer}
 </style>
 </head>
@@ -98,6 +101,10 @@ h1{font-size:2rem;text-wrap:balance}
     <li><a class="page chem" href="colour-detectives.html"><span class="ico" aria-hidden="true">🎨</span><span><small>Chemistry</small><h2>Colour Detectives</h2></span><span class="go" aria-hidden="true">→</span></a></li>
     <li><a class="page hist" href="crown-of-england.html"><span class="ico" aria-hidden="true">👑</span><span><small>History</small><h2>Crown of England</h2></span><span class="go" aria-hidden="true">→</span></a></li>
   </ul>
+  <details class="shelf" id="shelf" hidden><summary>⭐ My star pages (<span id="shelfN">0</span>)</summary>
+    <p>You scored 90% or more on these. Amazing! They're saved here if you want to try again.</p>
+    <ul class="list" id="shelfList"></ul>
+  </details>
   <p class="tip">🔊 Every page has a <b>Read to me</b> button. 🖨️ Printable cards: ask a grown-up.</p>
   <details class="log" id="log"><summary>For grown-ups: what Sophia has finished</summary>
     <p>Saved only on this phone/browser. A page counts as finished when she reaches its last page (or the video plays to the end). Tests show her first-try score.</p>
@@ -116,7 +123,12 @@ document.querySelectorAll("a.page").forEach(a=>{
   const b=document.createElement("span"); b.className="done";
   b.textContent="✅ "+day(last.at)+(last.s?" · "+last.s:"")+(mine.length>1?" · ×"+mine.length:"");
   a.querySelector("h2").after(b);
+  /* 90% or more first time on any try: move it to the star shelf (the page itself is kept) */
+  const best=Math.max(...mine.map(x=>{const m=/^(\d+)\/(\d+)$/.exec(x.s||"");return m&&+m[2]?m[1]/m[2]:0}));
+  if(best>=0.9){document.getElementById("shelfList").appendChild(a.closest("li"));}
 });
+const shelfN=document.getElementById("shelfList").children.length;
+if(shelfN){document.getElementById("shelf").hidden=false;document.getElementById("shelfN").textContent=shelfN;}
 const body=document.getElementById("logbody");
 if(!L.length){body.innerHTML="<p>Nothing finished yet on this phone.</p>";return;}
 body.innerHTML="<table><tr><th>When</th><th>Page</th><th>Score</th></tr>"+L.slice().reverse().map(x=>`<tr><td>${fmt(x.at)}</td><td>${String(x.t).replace(/</g,"&lt;")}</td><td>${x.s||"–"}</td></tr>`).join("")+"</table><button type=\"button\" class=\"clear\">Clear the list</button>";
