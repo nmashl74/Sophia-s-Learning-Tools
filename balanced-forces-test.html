@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Balanced Forces Test</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+[hidden]{display:none!important}
+/* Layout: one "scene" at a time, like a storybook page, with a progress trail of stars on top */
+:root{
+  --bg:#F6F4FB; --card:#FFFFFF; --ink:#23263F; --muted:#5A5D7C; --line:#DCD7EC;
+  --accent:#8A3FA0; --accent-soft:#F1E4F6;
+  --contact:#D9622B; --contact-soft:#FDEBDD;
+  --gap:#3563C9; --gap-soft:#E3EBFB;
+  --good:#23824F; --good-soft:#DDF3E6; --try:#B4441A; --try-soft:#FDE8DD;
+  --star:#E9A800;
+  --f-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Lexend","Verdana",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17162A; --card:#222039; --ink:#EEEAF7; --muted:#ABA6C6; --line:#3A3656;
+  --accent:#D49BE6; --accent-soft:#352A45;
+  --contact:#F29A68; --contact-soft:#3B2A22;
+  --gap:#8FB0F5; --gap-soft:#23304F;
+  --good:#6FD39B; --good-soft:#1F3A2C; --try:#F59E6B; --try-soft:#40281D;
+  --star:#FFC933; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17162A; --card:#222039; --ink:#EEEAF7; --muted:#ABA6C6; --line:#3A3656;
+  --accent:#D49BE6; --accent-soft:#352A45;
+  --contact:#F29A68; --contact-soft:#3B2A22;
+  --gap:#8FB0F5; --gap-soft:#23304F;
+  --good:#6FD39B; --good-soft:#1F3A2C; --try:#F59E6B; --try-soft:#40281D;
+  --star:#FFC933; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:19px;line-height:1.65;letter-spacing:.02em;word-spacing:.08em}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.2;text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:1.9rem}
+h2{font-size:1.6rem}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand small{display:block;font-size:.8rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.trail{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.trail li{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-family:var(--f-display);font-weight:600;color:var(--muted);background:var(--card)}
+.trail li.on{border-color:var(--accent);color:var(--accent)}
+.trail li.done{background:var(--star);border-color:var(--star);color:#3a2a00}
+
+.scene{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px 22px;display:grid;gap:20px}
+.scene-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:4px}
+.say-btn{border:2px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.say-btn[aria-pressed="true"]{background:var(--accent);color:var(--card)}
+
+.points{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.points li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--accent-soft)}
+.points .ico{font-size:1.5rem;line-height:1.2;flex:none}
+
+.kw{border:none;background:none;padding:0 2px;font-weight:600;color:var(--accent);text-decoration:underline dotted 2px;text-underline-offset:4px}
+.def{display:block;margin-top:6px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;font-size:.95rem}
+
+.mnemonic{border:2px dashed var(--accent);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.mnemonic .letters{display:flex;flex-wrap:wrap;gap:10px}
+.mnemonic .letters span{font-family:var(--f-display);font-size:1.15rem}
+.mnemonic b{font-size:1.5rem;color:var(--accent)}
+
+.task{display:grid;gap:12px}
+.task-title{font-family:var(--f-display);font-size:1.25rem;font-weight:600;display:flex;gap:8px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.qcard{border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;background:var(--card);transition:border-color .2s,background .2s}
+.qcard .what{display:flex;gap:12px;align-items:center}
+.qcard .pic{font-size:2.2rem;line-height:1;flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:var(--bg)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:500}
+.choice:hover{border-color:var(--accent)}
+.qcard.right{border-color:var(--good);background:var(--good-soft)}
+.qcard.wrong{animation:wob .35s}
+.fb{font-size:.95rem;min-height:0}
+.fb.good{color:var(--good);font-weight:600}
+.fb.try{color:var(--try);font-weight:600}
+@keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* sorting baskets */
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.basket{border-radius:16px;padding:12px;min-height:110px;display:flex;flex-direction:column;gap:8px}
+.basket h3{font-size:1.1rem;display:flex;gap:6px;align-items:center}
+.basket p.hint{font-size:.85rem;color:var(--muted)}
+.basket.touch{background:var(--contact-soft);border:2px solid var(--contact)}
+.basket.gapb{background:var(--gap-soft);border:2px solid var(--gap)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:4px 12px;font-size:.9rem;font-weight:600;background:var(--card)}
+.touch .chip{border:2px solid var(--contact)}
+.gapb .chip{border:2px solid var(--gap)}
+.choice.c-touch{border-color:var(--contact)}
+.choice.c-gap{border-color:var(--gap)}
+@media (max-width:480px){.baskets{grid-template-columns:1fr}}
+
+/* force meter */
+.meter{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.meter svg{width:150px;height:auto;max-width:100%}
+.toys{display:grid;gap:8px}
+.toy{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 12px;min-height:52px}
+.toy[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.toy .e{font-size:1.7rem}
+.toy small{display:block;color:var(--muted);font-size:.85rem}
+.reading{font-family:var(--f-display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+@media (max-width:480px){.meter{grid-template-columns:1fr;justify-items:center}.toys{width:100%}}
+
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+.btn{border:none;border-radius:14px;padding:12px 22px;font-family:var(--f-display);font-size:1.15rem;font-weight:600;min-height:52px}
+.btn.next{background:var(--accent);color:var(--card)}
+.btn.back{background:transparent;border:2px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.locked-note{font-size:.9rem;color:var(--muted);text-align:right}
+
+.finish{text-align:center;display:grid;gap:16px;justify-items:center}
+.big-stars{font-size:2.6rem;letter-spacing:.2em}
+.wordbank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wordbank span{background:var(--accent-soft);border-radius:999px;padding:6px 14px;font-weight:500}
+
+details.grownup{margin-top:24px;border-top:2px dashed var(--line);padding-top:14px;font-size:.9rem;color:var(--muted)}
+details.grownup summary{cursor:pointer;font-weight:600}
+details.grownup ul{padding-left:20px;margin:8px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* shared extras */
+.basket.ba{background:var(--contact-soft);border:2px solid var(--contact)}
+.basket.bb{background:var(--gap-soft);border:2px solid var(--gap)}
+.ba .chip{border:2px solid var(--contact)}
+.bb .chip{border:2px solid var(--gap)}
+.choice.c-a{border-color:var(--contact)}
+.choice.c-b{border-color:var(--gap)}
+.order-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.order-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--good-soft)}
+.order-list .num{font-family:var(--f-display);font-weight:600;color:var(--good);min-width:1.4em}
+.steps-pool{display:grid;gap:8px}
+.steps-pool .choice{text-align:left}
+.think{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 14px 14px 0;padding:12px 14px}
+.home{display:inline-block;margin-bottom:10px;font-family:var(--f-display);font-weight:600;color:var(--accent);text-decoration:none}
+.figure{display:grid;justify-items:center;gap:6px}
+.figure svg{width:100%;max-width:360px;height:auto}
+.figure .cap{font-size:.9rem;color:var(--muted);text-align:center}
+:root{--paper:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#F2EFF8}}
+:root[data-theme="dark"]{--paper:#F2EFF8}
+
+details.reminder{border:2px dashed var(--accent);border-radius:16px;padding:10px 14px}
+details.reminder summary{cursor:pointer;font-family:var(--f-display);font-weight:600;color:var(--accent);min-height:32px}
+details.reminder[open] summary{margin-bottom:10px}
+.trail{flex-wrap:wrap;gap:4px}
+.trail li{width:28px;height:28px;font-size:.8rem}
+.trail li.brk{flex-basis:100%;height:0;border:0;background:none}
+.trail li.lrn{border-style:dashed}
+.sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}
+.sum .box{display:grid;justify-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 8px;font-weight:600;font-size:.8rem}
+.sum .box.res{border-color:var(--good);background:var(--good-soft)}
+.sum .e{font-size:1.5rem}
+.sum b{font-family:var(--f-display);font-size:1.3rem;color:var(--accent)}
+.tbl{border-collapse:collapse;width:100%;max-width:420px;margin:0 auto;font-size:.95rem}
+.tbl caption{font-weight:600;margin-bottom:6px}
+.tbl th,.tbl td{border:2px solid var(--line);padding:8px 12px;text-align:left}
+.tbl th{background:var(--accent-soft)}
+.scorebox{display:grid;justify-items:center;background:var(--good-soft);border:2px solid var(--good);border-radius:18px;padding:12px 28px}
+.scorebox .n{font-family:var(--f-display);font-size:2.4rem;font-weight:700;color:var(--good);line-height:1.1}
+:root{--skin:#F6E3D3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--skin:#4A3A35}}
+:root[data-theme="dark"]{--skin:#4A3A35}
+.trail li.hunt{border-color:var(--good);border-style:dotted}
+.hunt-box{border:2px solid var(--good);background:var(--good-soft);border-radius:16px;padding:12px 16px;display:grid;gap:6px}
+.hunt-box b{font-family:var(--f-display)}
+.pg{display:inline-block;font-family:var(--f-display);font-weight:700;font-size:1.3rem;background:var(--card);border:2px solid var(--good);border-radius:10px;padding:0 10px;color:var(--good)}
+.tbl td.c{text-align:center}
+.trail{gap:3px}
+.trail li{width:26px;height:26px;font-size:.75rem}
+.qcard .pic svg{width:48px;height:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="index.html">🏠 All my pages</a>
+  <header class="top">
+    <div class="brand"><div><small>Physics · 7Ke test</small><h1>Balanced Forces Test</h1></div></div>
+    <ol class="trail" id="trail" aria-label="Progress"></ol>
+  </header>
+  <main id="stage"></main>
+  <div class="nav">
+    <button class="btn back" id="back" type="button">← Back</button>
+    <div style="display:grid;gap:4px;justify-items:end">
+      <button class="btn next" id="next" type="button">Next →</button>
+      <span class="locked-note" id="lockNote"></span>
+    </div>
+  </div>
+  <details class="grownup">
+    <summary>For grown-ups</summary>
+    <p>A self-test on 7Ke Balanced and unbalanced (textbook pp.48–49), using the book's bold words: balanced, unbalanced, stationary. Dr Venables teaches this straight after Different forces (Forces Quest). Four short "Learn" pages (A–D), then 10 test questions with hidden 💡 reminders, then a <b>Book hunt</b>. Wrong answers give a hint, never the answer.</p>
+    <ul>
+      <li>Learn: A balanced = same size, opposite ways. B balanced = no change (still stays still, moving keeps a steady speed). C unbalanced = faster, slower or turn. D which force wins (big − small).</li>
+      <li>Q1 balanced/unbalanced arrows sort. Q2 what happens next. Q3 Kittens v Puppies tug of war. Q4 true/false. Q5 Ballerina Bea (weight 500 N = floor push). Q6 Captain Duck's boat (weight and upthrust). Q7 Princess Luna's carriage (pull v friction). Q8 which way, how much. Q9 Sammy the squirrel's parachute order. Q10 word match.</li>
+      <li><b>Book hunt:</b> pp.48–49, spot the bold word "stationary"; then find any force-arrow picture and say balanced or unbalanced (any answer). Not scored.</li>
+    </ul>
+    <p>To check: "which force wins by how much" (D, Q3, Q8) is simple subtraction; the book may call this the "resultant force", which isn't in its bold words, so we avoided the term. The parachute order is simplified. Not covered: springs, friction, pressure. Memory tricks are ours.</p>
+  </details>
+</div>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const kw=(w,label)=>`<button type="button" class="kw" data-kw="${w}">${label||w}</button>`;
+const score={};
+const esc=t=>String(t).replace(/"/g,'&quot;');
+function qcard(id,pic,text,opts,ans,hint,why){
+  return `<div class="qcard" data-id="${id}" data-ans="${ans}" data-hint="${esc(hint)}"${why?` data-why="${esc(why)}"`:""}>
+    <div class="what"><span class="pic" aria-hidden="true">${pic}</span><span>${text}</span></div>
+    <div class="choices">${opts.map(o=>`<button type="button" class="choice" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>
+    <p class="fb" aria-live="polite"></p></div>`;
+}
+let BASKETS={a:{icon:"",label:""},b:{icon:"",label:""}};
+function baskets(a,b){
+  BASKETS={a,b};
+  return `<div class="baskets">
+    <div class="basket ba"><h3>${a.icon} ${a.label}</h3>${a.hint?`<p class="hint">${a.hint}</p>`:""}<div class="chips" id="bk-a"></div></div>
+    <div class="basket bb"><h3>${b.icon} ${b.label}</h3>${b.hint?`<p class="hint">${b.hint}</p>`:""}<div class="chips" id="bk-b"></div></div>
+  </div>`;
+}
+function sortCard(id,pic,chip,text,ans,hint){
+  return `<div class="qcard sort" data-id="${id}" data-ans="${ans}" data-chip="${esc(chip)}" data-hint="${esc(hint)}">
+    <div class="what"><span class="pic" aria-hidden="true">${pic}</span><span>${text}</span></div>
+    <div class="choices"><button type="button" class="choice c-a" data-v="a">${BASKETS.a.icon} ${BASKETS.a.short||BASKETS.a.label}</button><button type="button" class="choice c-b" data-v="b">${BASKETS.b.icon} ${BASKETS.b.short||BASKETS.b.label}</button></div>
+    <p class="fb" aria-live="polite"></p></div>`;
+}
+function orderTask(id,title){
+  return `<div class="task qcard order" data-id="${id}">
+    <div class="task-title">${title}</div>
+    <ol class="order-list"></ol><div class="steps-pool"></div><p class="fb" aria-live="polite"></p></div>`;
+}
+function initOrder(id,steps){
+  const card=stage.querySelector(`[data-id="${id}"]`), pool=card.querySelector(".steps-pool"), done=card.querySelector(".order-list"), fb=card.querySelector(".fb");
+  let next=0;
+  const sh=steps.map((s,i)=>[s,i]).sort(()=>Math.random()-.5);
+  if(sh[0][1]===0) sh.push(sh.shift());
+  pool.innerHTML=sh.map(([s,i])=>`<button type="button" class="choice ostep" data-i="${i}">${s[0]}</button>`).join("");
+  pool.addEventListener("click",e=>{
+    const b=e.target.closest(".ostep"); if(!b) return;
+    if(+b.dataset.i===next){
+      done.insertAdjacentHTML("beforeend",`<li><span class="num">${next+1}</span><span>${steps[next][0]}</span></li>`);
+      b.remove(); next++;
+      fb.className="fb good"; fb.textContent=next<steps.length?"✅ Yes! What comes next?":"✅ Perfect order! Great thinking.";
+      if(next===steps.length){card.classList.add("right");if(!(id in score))score[id]=!card.dataset.missed;updateNext();}
+    }else{
+      card.dataset.missed="1"; card.classList.remove("wrong"); void card.offsetWidth; card.classList.add("wrong");
+      fb.className="fb try"; fb.textContent="Good try! Hint: "+steps[next][1];
+    }
+  });
+}
+
+/* Book hunt: practise finding answers in the textbook */
+const huntHow=pg=>`<ul class="points">
+  <li><span class="ico">📖</span><span>Get your textbook. Turn to <span class="pg">${pg}</span></span></li>
+  <li><span class="ico">👀</span><span>Look at the headings, <b>bold words</b> and pictures.</span></li>
+  <li><span class="ico">☝️</span><span>Find the clue word. Read the sentence around it.</span></li>
+</ul>`;
+function huntScene(o){
+  return { tag:"Book hunt", hunt:true, title:"Find it in your textbook!",
+   say:o.say,
+   body:()=>`
+   <div class="hunt-box"><b>📖 Detective time!</b><span>${o.intro}</span></div>
+   ${huntHow(o.pages)}
+   <div class="cards">
+     ${qcard("h-0","📖",`Have you found ${o.pages}?`,[["y","Yes, I've found it!"]],"*","","✅ Great! Now hunt for the answers.")}
+     ${o.qs.map((q,i)=>qcard(`h-${i+1}`,q[0],q[1],q[2],q[3],q[4])).join("")}
+   </div>
+   <div class="think">🌟 Finding answers in your book is a real skill. You did it!</div>`};
+}
+
+const defs={
+  forces:"Pushes or pulls. They are measured in newtons (N).",
+  balanced:"Forces that are the same size but push or pull in opposite directions. They cancel out.",
+  unbalanced:"Forces that are not the same size. The bigger one wins, so the movement changes.",
+  stationary:"Not moving. Standing still.",
+  newton:"The unit for force. Short form: N.",
+  "steady speed":"Moving at the same speed, not getting faster or slower.",
+  upthrust:"The push up from water that helps things float.",
+  weight:"The pull of gravity on something, in newtons.",
+  friction:"A force that slows things down when they rub together.",
+  "air resistance":"Friction from the air. It slows down moving things."
+};
+const hooks={};
+const remind=pts=>`<details class="reminder"><summary>💡 Stuck? Tap for a reminder</summary><ul class="points">${pts.map(p=>`<li><span class="ico">${p[0]}</span><span>${p[1]}</span></li>`).join("")}</ul></details>`;
+const svgWrap=(vb,label,inner,cap)=>`<div class="figure"><svg viewBox="${vb}" role="img" aria-label="${esc(label)}">${inner}</svg>${cap?`<span class="cap">${cap}</span>`:""}</div>`;
+const T=(x,y,t,a,s,c)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" font-family="Fredoka,sans-serif" font-size="${s||15}" font-weight="600" fill="${c||"var(--ink)"}">${t}</text>`;
+/* arrow from x1 to x2 (horizontal) or vertical */
+const arrH=(x1,x2,y,col)=>{const d=x2>x1?1:-1;return `<line x1="${x1}" y1="${y}" x2="${x2-d*12}" y2="${y}" stroke="${col}" stroke-width="7" stroke-linecap="round"/><path d="M${x2} ${y} l${-d*16} -10 v20 Z" fill="${col}"/>`;};
+const arrV=(x,y1,y2,col)=>{const d=y2>y1?1:-1;return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2-d*12}" stroke="${col}" stroke-width="7" stroke-linecap="round"/><path d="M${x} ${y2} l-10 ${-d*16} h20 Z" fill="${col}"/>`;};
+/* box with left force L and right force R (newtons); arrow length = 7 px per N */
+function pair(L,R,emoji,label,cap){
+  const k=7, cx=160;
+  return svgWrap("0 0 320 120",label,
+    `<rect x="${cx-32}" y="28" width="64" height="56" rx="12" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="3"/>`+T(cx,66,emoji,"middle",26)+
+    (L?arrH(cx-34,cx-34-L*k,56,"var(--contact)")+T(cx-40-L*k/2,24,L+" N","middle",15,"var(--contact)"):"")+
+    (R?arrH(cx+34,cx+34+R*k,56,"var(--gap)")+T(cx+40+R*k/2,24,R+" N","middle",15,"var(--gap)"):""),cap);
+}
+const mini=(L,R)=>`<svg viewBox="0 0 120 50" width="96" height="40" aria-hidden="true"><rect x="45" y="12" width="30" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>${arrH(44,44-L*4,25,"var(--contact)")}${arrH(76,76+R*4,25,"var(--gap)")}</svg>`;
+
+const scenes=[
+ { tag:"Learn A", learn:true, title:"Balanced forces",
+   say:"Let's remember first. Most things have more than one force on them. Look at the arrows. If they are the same size and point opposite ways, the forces are balanced. They cancel out. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">↔️</span><span>Most things have two or more ${kw("forces")} on them.</span></li>
+     <li><span class="ico">⚖️</span><span>Same size, opposite ways = ${kw("balanced")}.</span></li>
+     <li><span class="ico">🤝</span><span>Balanced forces cancel out.</span></li>
+   </ul>
+   ${pair(8,8,"🪢","A tug of war. 8 newtons pulls left, 8 newtons pulls right. Balanced.","Tug of war: 8 N and 8 N. Nobody wins!")}
+   <div class="mnemonic"><b>Memory trick 🩰</b><p>A ballerina on her toes, perfectly still. <b>Bal</b>let pose = <b>Bal</b>anced!</p></div>
+   <div class="cards">${qcard("ra-0","⚖️","Two forces are the same size and point opposite ways. They are…",[["b","balanced"],["u","unbalanced"]],"b","Ballet pose…")}</div>`},
+
+ { tag:"Learn B", learn:true, title:"Balanced means no change",
+   say:"Balanced forces cause no change in movement. If something is stationary, it stays still. If it is moving, it keeps going at a steady speed in the same direction. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">🧍</span><span>${kw("stationary","Stationary")} thing + balanced forces = it stays still.</span></li>
+     <li><span class="ico">🚲</span><span>Moving thing + balanced forces = same ${kw("steady speed")}.</span></li>
+     <li><span class="ico">🚫</span><span>Balanced forces = <b>no change</b> in movement.</span></li>
+   </ul>
+   <table class="tbl"><tr><th>Balanced forces on…</th><th>What happens</th></tr>
+     <tr><td>🧍 something still</td><td>stays still</td></tr>
+     <tr><td>🚲 something moving</td><td>keeps the same speed and direction</td></tr></table>
+   <div class="mnemonic"><b>Memory trick ⚖️</b><p><b>B</b>alanced = <b>B</b>oring! Nothing changes: <b>S</b>till stays <b>S</b>till, <b>S</b>teady stays <b>S</b>teady.</p></div>
+   <div class="cards">${qcard("rb-0","🚲","A bike moves with balanced forces on it. It…",[["k","keeps the same speed"],["s","stops at once"]],"k","Balanced = no change…")}</div>`},
+
+ { tag:"Learn C", learn:true, title:"Unbalanced forces",
+   say:"Unbalanced forces are not the same size. The bigger force wins. Unbalanced forces change movement. The thing speeds up, slows down, or changes direction. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">💪</span><span>${kw("unbalanced","Unbalanced")}: one force is bigger. It wins!</span></li>
+     <li><span class="ico">🔄</span><span>Unbalanced forces <b>change</b> movement.</span></li>
+     <li><span class="ico">🏎️</span><span>It speeds up, slows down or changes direction.</span></li>
+   </ul>
+   ${pair(4,10,"🛒","A trolley. 4 newtons left, 10 newtons right. Unbalanced. It speeds up to the right.","10 N beats 4 N. The trolley speeds up to the right.")}
+   <div class="mnemonic"><b>Memory trick 🎢</b><p><b>Un</b>balanced = things <b>un</b>-settle! <b>F</b>aster, <b>S</b>lower or <b>T</b>urn: "<b>F</b>airies <b>S</b>kip and <b>T</b>wirl."</p></div>
+   <div class="cards">${qcard("rc-0","🔄","Unbalanced forces can make something…",[["c","speed up, slow down or turn"],["n","stay exactly the same"]],"c","Fairies Skip and Twirl…")}</div>`},
+
+ { tag:"Learn D", learn:true, title:"Which force wins?",
+   say:"To see which force wins, compare the arrows. The bigger force wins. Take the small number from the big number to find how much it wins by. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">📏</span><span>Bigger arrow = bigger force.</span></li>
+     <li><span class="ico">🏆</span><span>The bigger force wins. It moves that way.</span></li>
+     <li><span class="ico">➖</span><span>Big − small = how much it wins by.</span></li>
+   </ul>
+   ${pair(3,9,"🐢","A box. 3 newtons left, 9 newtons right.","9 N − 3 N = 6 N. Right wins by 6 N.")}
+   <div class="sum"><span class="box">9 N ➡️</span><b>−</b><span class="box">⬅️ 3 N</span><b>=</b><span class="box res">6 N ➡️</span></div>
+   <div class="cards">${qcard("rd-0","🏆","5 N pulls left. 2 N pulls right. Which side wins?",[["l","left"],["r","right"]],"l","Which number is bigger?")}</div>
+   <div class="think">⭐ Great remembering! Now the 10 test questions. You can still tap 💡 if you get stuck.</div>`},
+
+ { tag:"Question 1", title:"Balanced or unbalanced?",
+   say:"Look at the arrows on each box. Are the forces balanced or unbalanced? Sort them.",
+   body:()=>`
+   ${remind([["⚖️","Same size arrows, opposite ways = balanced."],["💪","One arrow bigger = unbalanced."]])}
+   <div class="task">
+     <div class="task-title">Balanced or unbalanced? Tap a basket.</div>
+     ${baskets({icon:"⚖️",label:"Balanced"},{icon:"💪",label:"Unbalanced"})}
+     <div class="cards">${[
+       [mini(6,6),"6 N and 6 N","6 N left and 6 N right","a","Same size?"],
+       [mini(3,8),"3 N and 8 N","3 N left and 8 N right","b","Is one bigger?"],
+       [mini(9,2),"9 N and 2 N","9 N left and 2 N right","b","Is one bigger?"],
+       [mini(4,4),"4 N and 4 N","4 N left and 4 N right","a","Same size?"]
+     ].map((c,i)=>sortCard(`t1-${i}`,c[0],c[1],c[2],c[3],c[4])).join("")}</div>
+   </div>`},
+
+ { tag:"Question 2", title:"What happens next?",
+   say:"Read about each thing. What happens to its movement?",
+   body:()=>`
+   ${remind([["⚖️","Balanced = no change. Still stays still, steady stays steady."],["💪","Unbalanced = faster, slower or turn."]])}
+   <div class="cards">
+     ${qcard("t2-0","🪨","A rock sits on the ground. The forces are balanced. It…",[["s","stays still"],["m","starts to move"]],"s","Balanced = no change…")}
+     ${qcard("t2-1","🚂","A train moves with balanced forces. It…",[["k","keeps the same speed"],["f","gets faster"]],"k","Steady stays steady…")}
+     ${qcard("t2-2","🛷","A sledge has a bigger push forwards than backwards. It…",[["f","speeds up"],["s","stays the same"]],"f","Unbalanced! Which way wins?")}
+     ${qcard("t2-3","🚴","A bike's friction backwards is bigger than the push forwards. It…",[["s","slows down"],["f","speeds up"]],"s","The backwards force wins…")}
+   </div>`},
+
+ { tag:"Question 3", title:"Animal tug of war",
+   say:"The Kittens and the Puppies are having a tug of war. Who wins each time?",
+   body:()=>`
+   ${remind([["🏆","The bigger force wins."],["⚖️","Same size forces = nobody moves."]])}
+   ${pair(7,7,"🪢","Round 1: Kittens pull 7 newtons left. Puppies pull 7 newtons right.","Round 1: 🐱 Kittens 7 N, 🐶 Puppies 7 N.")}
+   ${pair(10,6,"🪢","Round 2: Kittens pull 10 newtons left. Puppies pull 6 newtons right.","Round 2: 🐱 Kittens 10 N, 🐶 Puppies 6 N.")}
+   <div class="cards">
+     ${qcard("t3-0","1️⃣","Round 1: what happens to the rope?",[["s","it stays still"],["k","the Kittens win"],["p","the Puppies win"]],"s","Same size forces…")}
+     ${qcard("t3-1","2️⃣","Round 2: who wins?",[["k","the Kittens 🐱"],["p","the Puppies 🐶"]],"k","Which number is bigger?")}
+     ${qcard("t3-2","➖","Round 2: by how much do they win?",[["4","4 N"],["16","16 N"],["6","6 N"]],"4","Big − small…")}
+   </div>`},
+
+ { tag:"Question 4", title:"True or false?",
+   say:"Read each sentence. Is it true or false?",
+   body:()=>`
+   ${remind([["⚖️","Balanced forces can act on a moving thing. It keeps a steady speed."],["💪","Unbalanced forces change speed or direction."]])}
+   <div class="cards">
+     ${qcard("t4-0","🚗","Something moving can have balanced forces on it.",[["t","True"],["f","False"]],"t","Steady stays steady…")}
+     ${qcard("t4-1","🧍","Stationary means moving fast.",[["t","True"],["f","False"]],"f","A train STAnds still at the STAtion.")}
+     ${qcard("t4-2","↪️","Unbalanced forces can make something change direction.",[["t","True"],["f","False"]],"t","Fairies Skip and Twirl…")}
+     ${qcard("t4-3","⚖️","Balanced forces are always the same size.",[["t","True"],["f","False"]],"t","Ballet pose: perfectly even.")}
+   </div>`},
+
+ { tag:"Question 5", title:"Ballerina Bea",
+   say:"Ballerina Bea the bear is standing perfectly still on her toes. Answer the questions about the forces on her.",
+   body:()=>`
+   <div class="think">🐻🩰 Ballerina Bea is standing perfectly still on her toes at the end of her dance.</div>
+   ${svgWrap("0 0 200 200","Bea the bear stands still. Her weight pulls down. The floor pushes up the same amount.",
+     T(100,118,"🐻","middle",58)+arrV(100,140,190,"var(--contact)")+T(150,180,"weight","middle",14,"var(--contact)")+arrV(100,62,10,"var(--gap)")+T(160,30,"floor push","middle",14,"var(--gap)"),"Weight down, floor pushes up.")}
+   ${remind([["🧍","Still + no change = balanced."],["↕️","The two arrows are the same size."]])}
+   <div class="cards">
+     ${qcard("t5-0","🩰","Bea is not moving. She is…",[["s","stationary"],["f","speeding up"]],"s","Standing still is…")}
+     ${qcard("t5-1","⚖️","The forces on Bea are…",[["b","balanced"],["u","unbalanced"]],"b","She stays still…")}
+     ${qcard("t5-2","↕️","Her weight is 500 N. The floor pushes up with…",[["500","500 N"],["0","0 N"],["1000","1000 N"]],"500","Balanced = the same size.")}
+   </div>`},
+
+ { tag:"Question 6", title:"Captain Duck's boat",
+   say:"Captain Duck's boat floats on the pond. Answer the questions.",
+   body:()=>`
+   <div class="think">🦆⛵ Captain Duck's little boat floats on the pond. It doesn't sink or jump up.</div>
+   ${remind([["🌊","Upthrust is the push up from water."],["🧲","Weight is the pull of gravity, down."]])}
+   <div class="cards">
+     ${qcard("t6-0","⬇️","Which force pulls the boat down?",[["w","weight"],["u","upthrust"]],"w","Gravity pulls down…")}
+     ${qcard("t6-1","⬆️","Which force pushes the boat up?",[["u","upthrust"],["w","weight"]],"u","The push up from the water.")}
+     ${qcard("t6-2","⚖️","The boat floats still. So weight and upthrust are…",[["b","balanced"],["u","unbalanced"]],"b","No change = ?")}
+     ${qcard("t6-3","🪨","Captain Duck loads heavy rocks. Weight is now bigger. The boat…",[["s","sinks lower"],["j","jumps up"]],"s","The bigger force wins.")}
+   </div>`},
+
+ { tag:"Question 7", title:"Princess Luna's carriage",
+   say:"A pony pulls Princess Luna's carriage. Friction pulls back. What happens each time?",
+   body:()=>`
+   <div class="think">👑🐴 A pony pulls Princess Luna's carriage forwards. ${kw("friction","Friction")} pulls it back.</div>
+   ${remind([["💪","Pull bigger than friction = speeds up."],["⚖️","The same = steady speed. Friction bigger = slows down."]])}
+   <div class="cards">
+     ${qcard("t7-0","🐴","Pony pulls 300 N. Friction is 100 N. The carriage…",[["f","speeds up"],["s","slows down"],["k","keeps a steady speed"]],"f","Which force is bigger?")}
+     ${qcard("t7-1","🐴","Pony pulls 200 N. Friction is 200 N. The carriage…",[["k","keeps a steady speed"],["f","speeds up"],["s","slows down"]],"k","Same size = balanced…")}
+     ${qcard("t7-2","😴","The pony stops pulling. Friction is 100 N. The carriage…",[["s","slows down"],["f","speeds up"]],"s","Only friction is left…")}
+   </div>`},
+
+ { tag:"Question 8", title:"Which way, how much?",
+   say:"Look at each box. Which way does it move, and by how much does the force win?",
+   body:()=>`
+   ${remind([["🏆","It moves the way of the bigger force."],["➖","Big − small = how much it wins by."]])}
+   ${pair(2,7,"📦","Box P: 2 newtons left, 7 newtons right.","Box P")}
+   ${pair(8,3,"📦","Box Q: 8 newtons left, 3 newtons right.","Box Q")}
+   <div class="cards">
+     ${qcard("t8-0","➡️","Box P moves…",[["r","right"],["l","left"]],"r","Which arrow is bigger?")}
+     ${qcard("t8-1","➖","Box P: the force wins by…",[["5","5 N"],["9","9 N"],["7","7 N"]],"5","7 − 2 = ?")}
+     ${qcard("t8-2","⬅️","Box Q moves…",[["l","left"],["r","right"]],"l","Which arrow is bigger?")}
+     ${qcard("t8-3","➖","Box Q: the force wins by…",[["5","5 N"],["11","11 N"],["3","3 N"]],"5","8 − 3 = ?")}
+   </div>`},
+
+ { tag:"Question 9", title:"Sammy's skydive",
+   say:"Sammy the squirrel jumps with a little parachute. Put his fall in order.",
+   body:()=>`
+   <div class="think">🐿️🪂 Sammy the squirrel jumps from a tall tree with a tiny parachute.</div>
+   ${remind([["⬇️","At first, weight is bigger than air resistance. He speeds up."],["⚖️","Later they become balanced. He falls at a steady speed."]])}
+   ${orderTask("t9-order","Put the steps in order. Tap step 1 first.")}`,
+   after:()=>initOrder("t9-order",[
+     ["🌳 Sammy stands still on the branch. The forces are balanced.","He hasn't jumped yet…"],
+     ["⬇️ He jumps. His weight is bigger than air resistance. He speeds up.","He's just left the branch…"],
+     ["🪂 He opens his parachute. Air resistance grows big.","What does he open next?"],
+     ["⚖️ Weight and air resistance balance. He falls at a steady speed.","When the forces even out…"],
+     ["🌱 He lands. Stationary again!","The very end…"]
+   ])},
+
+ { tag:"Question 10", title:"Word match",
+   say:"Last one! Match each meaning to the right word.",
+   body:()=>`
+   ${remind([["⚖️","Balanced = same size, opposite ways."],["🧍","Stationary = still."]])}
+   <div class="cards">
+     ${qcard("t10-0","⚖️","Same size forces in opposite directions.",[["b","balanced"],["u","unbalanced"],["s","stationary"]],"b","Ballet pose…")}
+     ${qcard("t10-1","💪","One force is bigger, so movement changes.",[["u","unbalanced"],["b","balanced"],["n","newton"]],"u","Un-settled…")}
+     ${qcard("t10-2","🧍","Not moving.",[["s","stationary"],["u","unbalanced"],["f","friction"]],"s","Standing still…")}
+     ${qcard("t10-3","🔤","The unit for force.",[["n","newton (N)"],["k","kilogram (kg)"],["v","volt (V)"]],"n","Force meters measure it.")}
+   </div>`},
+
+ huntScene({pages:"pages 48–49",
+   say:"Book hunt! Get your physics textbook. Turn to pages 48 and 49. Look at the headings, bold words and pictures. Then answer the questions.",
+   intro:"Your physics book has a spread on balanced and unbalanced forces. What can you find?",
+   qs:[
+     ["🔤","Pages 48–49: which of these is a bold word on the spread?",[["s","stationary"],["p","pascal"],["l","lubricant"]],"s","Look for the dark, bold words. One means 'not moving'."],
+     ["➡️","Find a picture with force arrows. Are its forces balanced or unbalanced?",[["b","balanced"],["u","unbalanced"],["x","some of each"]],"*","Compare the arrow sizes."]
+   ]}),
+
+ { tag:"Finish", title:"Test complete!", say:"Well done! You finished the whole test and the book hunt. Here are the words you used.",
+   body:()=>{
+     const ks=Object.keys(score).filter(k=>!/^[rh]/.test(k)), tot=ks.length, first=ks.filter(k=>score[k]).length;
+     return `
+   <div class="finish">
+     <div class="big-stars" aria-hidden="true">⭐⭐⭐⭐⭐</div>
+     <p><b>Fantastic effort!</b> You kept going right to the end.</p>
+     <div class="scorebox"><span class="n">${first} / ${tot}</span><span>right first time</span></div>
+     <p>📖 And you found answers in your textbook. Super detective work!</p>
+     <p>Every hint you used and fixed is learning too. 💪</p>
+     <p>Tap a word to check what it means:</p>
+     <div class="wordbank">${["balanced","unbalanced","stationary","forces","newton","steady speed"].map(w=>kw(w)).join("")}</div>
+     <p style="color:var(--muted)">Tell a grown-up: show them a balanced pose. Which two forces are balanced?</p>
+   </div>`}}
+];
+
+
+const praise=["Yes! Great thinking.","Spot on!","Brilliant!","You got it!","Super work!"];
+let cur=0;
+const stage=$("#stage"), trail=$("#trail");
+function render(){
+  const s=scenes[cur]; stopSpeech();
+  stage.innerHTML=`<section class="scene" aria-labelledby="st">
+    <div class="scene-head"><div><span class="tag">${s.tag}</span><h2 id="st">${s.title}</h2></div>
+    ${canSpeak?`<button type="button" class="say-btn" id="say" aria-pressed="false">🔊 Read to me</button>`:""}</div>
+    ${s.body()}</section>`;
+  if(cur===scenes.length-1) setTimeout(markDone,0);
+  if(s.after) s.after();
+  const nL=scenes.filter(x=>x.learn).length;
+  trail.innerHTML=scenes.map((x,i)=>`<li class="${x.learn?"lrn":""}${x.hunt?" hunt":""} ${i<cur?"done":""} ${i===cur?"on":""}" aria-current="${i===cur?"step":"false"}">${x.learn?x.tag.slice(-1):x.hunt?"📖":(i===scenes.length-1?"★":i+1-nL)}</li>${i===nL-1?'<li class="brk" aria-hidden="true"></li>':""}`).join("");
+  $("#back").disabled=cur===0; $("#next").hidden=cur===scenes.length-1;
+  updateNext(); window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+}
+function remaining(){return [...stage.querySelectorAll(".qcard")].filter(c=>!c.classList.contains("right")).length}
+function updateNext(){const left=remaining();$("#next").disabled=left>0;$("#lockNote").textContent=left>0?`${left} left to try`:"";}
+stage.addEventListener("click",e=>{
+  const k=e.target.closest(".kw"); if(k){toggleDef(k);return;}
+  const c=e.target.closest(".choice:not(.ostep)"); if(c){answer(c);return;}
+  if(e.target.closest("#say")) speak();
+});
+function toggleDef(k){
+  const nx=k.nextElementSibling;
+  if(nx&&nx.classList.contains("def")){nx.remove();return;}
+  const d=document.createElement("span"); d.className="def"; d.textContent=defs[k.dataset.kw]||""; k.after(d);
+}
+function answer(btn){
+  const card=btn.closest(".qcard"); if(!card||card.dataset.ans===undefined||card.classList.contains("right"))return;
+  const fb=card.querySelector(".fb"), any=card.dataset.ans==="*";
+  if(any||btn.dataset.v===card.dataset.ans){
+    card.classList.add("right"); fb.className="fb good"; if(!(card.dataset.id in score))score[card.dataset.id]=!card.dataset.missed;
+    fb.textContent=any?(card.dataset.why||"✅ Thank you for choosing."):("✅ "+praise[Math.floor(Math.random()*praise.length)]+(card.dataset.why?" "+card.dataset.why:""));
+    card.querySelectorAll(".choice").forEach(b=>{b.disabled=true;if(b!==btn)b.style.opacity=.4});
+    if(card.classList.contains("sort")){
+      const chip=document.createElement("span"); chip.className="chip"; chip.textContent=card.dataset.chip;
+      $("#bk-"+card.dataset.ans).appendChild(chip);
+    }
+    if(card.dataset.on) (hooks[card.dataset.on]||(()=>{}))(btn.dataset.v,card);
+    updateNext();
+  }else{
+    card.dataset.missed="1"; card.classList.remove("wrong"); void card.offsetWidth; card.classList.add("wrong");
+    fb.className="fb try"; fb.textContent="Good try! Hint: "+card.dataset.hint;
+  }
+}
+const canSpeak=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+function stopSpeech(){try{if(canSpeak)speechSynthesis.cancel()}catch(e){}}
+function speak(){
+  const b=$("#say");
+  try{
+    if(speechSynthesis.speaking){stopSpeech();b.setAttribute("aria-pressed","false");return;}
+    const u=new SpeechSynthesisUtterance(scenes[cur].title+". "+scenes[cur].say);
+    const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang)); if(v)u.voice=v;
+    u.lang="en-GB"; u.rate=.85; u.onend=()=>b&&b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-pressed","true"); speechSynthesis.speak(u);
+  }catch(e){b.textContent="Sound not available";b.disabled=true;}
+}
+$("#next").addEventListener("click",()=>{if(cur<scenes.length-1){cur++;render();}});
+$("#back").addEventListener("click",()=>{if(cur>0){cur--;render();}});
+/* progress: remember finished pages on this phone, and let her tell a grown-up */
+let logged=false;
+function finishScore(){try{if(typeof score==="undefined")return "";const ks=Object.keys(score).filter(k=>!/^[rh]/.test(k));return ks.length?ks.filter(k=>score[k]).length+"/"+ks.length:"";}catch(e){return ""}}
+function markDone(){
+  const s=finishScore(), page=location.pathname.split("/").pop()||"";
+  if(!logged){logged=true;
+    try{const L=JSON.parse(localStorage.getItem("sophia-log")||"[]");L.push({p:page,t:document.title,at:new Date().toISOString(),s});localStorage.setItem("sophia-log",JSON.stringify(L.slice(-300)));}catch(e){}
+  }
+  const f=document.querySelector("#stage .finish"); if(!f||f.querySelector(".tell"))return;
+  f.insertAdjacentHTML("beforeend",`<button type="button" class="btn next tell">📨 Tell a grown-up I finished</button><p class="fb tellfb" aria-live="polite"></p>`);
+  f.querySelector(".tell").addEventListener("click",async()=>{
+    const d=new Date().toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    const msg=`🌟 Sophia finished "${document.title}" on ${d}.`+(s?` Score: ${s} right first time.`:"");
+    const fb=f.querySelector(".tellfb");
+    try{if(navigator.share){await navigator.share({text:msg});fb.className="fb good tellfb";fb.textContent="✅ Sent! Well done.";return;}}catch(e){if(e&&e.name==="AbortError")return;}
+    try{await navigator.clipboard.writeText(msg);fb.className="fb good tellfb";fb.textContent="✅ Copied! Paste it into a message to a grown-up.";}catch(e){fb.className="fb tellfb";fb.textContent=msg;}
+  });
+}
+render();
+})();
+
+</script>
+</body>
+</html>

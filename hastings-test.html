@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hastings Test</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+[hidden]{display:none!important}
+/* Layout: one "scene" at a time, like a storybook page, with a progress trail of stars on top */
+:root{
+  --bg:#F6F4FB; --card:#FFFFFF; --ink:#23263F; --muted:#5A5D7C; --line:#DCD7EC;
+  --accent:#8A3FA0; --accent-soft:#F1E4F6;
+  --contact:#D9622B; --contact-soft:#FDEBDD;
+  --gap:#3563C9; --gap-soft:#E3EBFB;
+  --good:#23824F; --good-soft:#DDF3E6; --try:#B4441A; --try-soft:#FDE8DD;
+  --star:#E9A800;
+  --f-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Lexend","Verdana",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17162A; --card:#222039; --ink:#EEEAF7; --muted:#ABA6C6; --line:#3A3656;
+  --accent:#D49BE6; --accent-soft:#352A45;
+  --contact:#F29A68; --contact-soft:#3B2A22;
+  --gap:#8FB0F5; --gap-soft:#23304F;
+  --good:#6FD39B; --good-soft:#1F3A2C; --try:#F59E6B; --try-soft:#40281D;
+  --star:#FFC933; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17162A; --card:#222039; --ink:#EEEAF7; --muted:#ABA6C6; --line:#3A3656;
+  --accent:#D49BE6; --accent-soft:#352A45;
+  --contact:#F29A68; --contact-soft:#3B2A22;
+  --gap:#8FB0F5; --gap-soft:#23304F;
+  --good:#6FD39B; --good-soft:#1F3A2C; --try:#F59E6B; --try-soft:#40281D;
+  --star:#FFC933; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:19px;line-height:1.65;letter-spacing:.02em;word-spacing:.08em}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.2;text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:1.9rem}
+h2{font-size:1.6rem}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand small{display:block;font-size:.8rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.trail{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.trail li{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-family:var(--f-display);font-weight:600;color:var(--muted);background:var(--card)}
+.trail li.on{border-color:var(--accent);color:var(--accent)}
+.trail li.done{background:var(--star);border-color:var(--star);color:#3a2a00}
+
+.scene{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px 22px;display:grid;gap:20px}
+.scene-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:4px}
+.say-btn{border:2px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.9rem;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.say-btn[aria-pressed="true"]{background:var(--accent);color:var(--card)}
+
+.points{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.points li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--accent-soft)}
+.points .ico{font-size:1.5rem;line-height:1.2;flex:none}
+
+.kw{border:none;background:none;padding:0 2px;font-weight:600;color:var(--accent);text-decoration:underline dotted 2px;text-underline-offset:4px}
+.def{display:block;margin-top:6px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;font-size:.95rem}
+
+.mnemonic{border:2px dashed var(--accent);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.mnemonic .letters{display:flex;flex-wrap:wrap;gap:10px}
+.mnemonic .letters span{font-family:var(--f-display);font-size:1.15rem}
+.mnemonic b{font-size:1.5rem;color:var(--accent)}
+
+.task{display:grid;gap:12px}
+.task-title{font-family:var(--f-display);font-size:1.25rem;font-weight:600;display:flex;gap:8px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.qcard{border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;background:var(--card);transition:border-color .2s,background .2s}
+.qcard .what{display:flex;gap:12px;align-items:center}
+.qcard .pic{font-size:2.2rem;line-height:1;flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:var(--bg)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:500}
+.choice:hover{border-color:var(--accent)}
+.qcard.right{border-color:var(--good);background:var(--good-soft)}
+.qcard.wrong{animation:wob .35s}
+.fb{font-size:.95rem;min-height:0}
+.fb.good{color:var(--good);font-weight:600}
+.fb.try{color:var(--try);font-weight:600}
+@keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* sorting baskets */
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.basket{border-radius:16px;padding:12px;min-height:110px;display:flex;flex-direction:column;gap:8px}
+.basket h3{font-size:1.1rem;display:flex;gap:6px;align-items:center}
+.basket p.hint{font-size:.85rem;color:var(--muted)}
+.basket.touch{background:var(--contact-soft);border:2px solid var(--contact)}
+.basket.gapb{background:var(--gap-soft);border:2px solid var(--gap)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:4px 12px;font-size:.9rem;font-weight:600;background:var(--card)}
+.touch .chip{border:2px solid var(--contact)}
+.gapb .chip{border:2px solid var(--gap)}
+.choice.c-touch{border-color:var(--contact)}
+.choice.c-gap{border-color:var(--gap)}
+@media (max-width:480px){.baskets{grid-template-columns:1fr}}
+
+/* force meter */
+.meter{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.meter svg{width:150px;height:auto;max-width:100%}
+.toys{display:grid;gap:8px}
+.toy{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 12px;min-height:52px}
+.toy[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.toy .e{font-size:1.7rem}
+.toy small{display:block;color:var(--muted);font-size:.85rem}
+.reading{font-family:var(--f-display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+@media (max-width:480px){.meter{grid-template-columns:1fr;justify-items:center}.toys{width:100%}}
+
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+.btn{border:none;border-radius:14px;padding:12px 22px;font-family:var(--f-display);font-size:1.15rem;font-weight:600;min-height:52px}
+.btn.next{background:var(--accent);color:var(--card)}
+.btn.back{background:transparent;border:2px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.locked-note{font-size:.9rem;color:var(--muted);text-align:right}
+
+.finish{text-align:center;display:grid;gap:16px;justify-items:center}
+.big-stars{font-size:2.6rem;letter-spacing:.2em}
+.wordbank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wordbank span{background:var(--accent-soft);border-radius:999px;padding:6px 14px;font-weight:500}
+
+details.grownup{margin-top:24px;border-top:2px dashed var(--line);padding-top:14px;font-size:.9rem;color:var(--muted)}
+details.grownup summary{cursor:pointer;font-weight:600}
+details.grownup ul{padding-left:20px;margin:8px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* shared extras */
+.basket.ba{background:var(--contact-soft);border:2px solid var(--contact)}
+.basket.bb{background:var(--gap-soft);border:2px solid var(--gap)}
+.ba .chip{border:2px solid var(--contact)}
+.bb .chip{border:2px solid var(--gap)}
+.choice.c-a{border-color:var(--contact)}
+.choice.c-b{border-color:var(--gap)}
+.order-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.order-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--good-soft)}
+.order-list .num{font-family:var(--f-display);font-weight:600;color:var(--good);min-width:1.4em}
+.steps-pool{display:grid;gap:8px}
+.steps-pool .choice{text-align:left}
+.think{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 14px 14px 0;padding:12px 14px}
+.home{display:inline-block;margin-bottom:10px;font-family:var(--f-display);font-weight:600;color:var(--accent);text-decoration:none}
+.figure{display:grid;justify-items:center;gap:6px}
+.figure svg{width:100%;max-width:360px;height:auto}
+.figure .cap{font-size:.9rem;color:var(--muted);text-align:center}
+:root{--paper:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#F2EFF8}}
+:root[data-theme="dark"]{--paper:#F2EFF8}
+
+details.reminder{border:2px dashed var(--accent);border-radius:16px;padding:10px 14px}
+details.reminder summary{cursor:pointer;font-family:var(--f-display);font-weight:600;color:var(--accent);min-height:32px}
+details.reminder[open] summary{margin-bottom:10px}
+.trail{flex-wrap:wrap;gap:4px}
+.trail li{width:28px;height:28px;font-size:.8rem}
+.trail li.brk{flex-basis:100%;height:0;border:0;background:none}
+.trail li.lrn{border-style:dashed}
+.sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}
+.sum .box{display:grid;justify-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 8px;font-weight:600;font-size:.8rem}
+.sum .box.res{border-color:var(--good);background:var(--good-soft)}
+.sum .e{font-size:1.5rem}
+.sum b{font-family:var(--f-display);font-size:1.3rem;color:var(--accent)}
+.tbl{border-collapse:collapse;width:100%;max-width:420px;margin:0 auto;font-size:.95rem}
+.tbl caption{font-weight:600;margin-bottom:6px}
+.tbl th,.tbl td{border:2px solid var(--line);padding:8px 12px;text-align:left}
+.tbl th{background:var(--accent-soft)}
+.scorebox{display:grid;justify-items:center;background:var(--good-soft);border:2px solid var(--good);border-radius:18px;padding:12px 28px}
+.scorebox .n{font-family:var(--f-display);font-size:2.4rem;font-weight:700;color:var(--good);line-height:1.1}
+:root{--skin:#F6E3D3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--skin:#4A3A35}}
+:root[data-theme="dark"]{--skin:#4A3A35}
+.trail li.hunt{border-color:var(--good);border-style:dotted}
+.hunt-box{border:2px solid var(--good);background:var(--good-soft);border-radius:16px;padding:12px 16px;display:grid;gap:6px}
+.hunt-box b{font-family:var(--f-display)}
+.pg{display:inline-block;font-family:var(--f-display);font-weight:700;font-size:1.3rem;background:var(--card);border:2px solid var(--good);border-radius:10px;padding:0 10px;color:var(--good)}
+.tbl td.c{text-align:center}
+.trail{gap:3px}
+.trail li{width:26px;height:26px;font-size:.75rem}
+.qcard .pic svg{width:48px;height:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="index.html">🏠 All my pages</a>
+  <header class="top">
+    <div class="brand"><div><small>History · Making of England test</small><h1>Hastings Test</h1></div></div>
+    <ol class="trail" id="trail" aria-label="Progress"></ol>
+  </header>
+  <main id="stage"></main>
+  <div class="nav">
+    <button class="btn back" id="back" type="button">← Back</button>
+    <div style="display:grid;gap:4px;justify-items:end">
+      <button class="btn next" id="next" type="button">Next →</button>
+      <span class="locked-note" id="lockNote"></span>
+    </div>
+  </div>
+  <details class="grownup">
+    <summary>For grown-ups</summary>
+    <p>A self-test on the Battle of Hastings, Ms Hart's booklet pp.14–15 (printed numbers): "Why did William win at Hastings?". Follows the 1066 Test. Four short "Learn" pages (A–D), then 10 test questions with hidden 💡 reminders, then a <b>Booklet hunt</b>. Wrong answers give a hint, never the answer.</p>
+    <ul>
+      <li>Learn: A Harold's march south, 14 October 1066. B the two armies (hilltop shield wall, housecarls v archers and knights). C the day: wall holds, feigned retreat, Harold killed. D the booklet's four reason groups: preparations, Harold's mistakes, William's leadership, luck ("Pretty Horses Love Leaping").</li>
+      <li>Q1 autumn 1066 order. Q2 English or Norman sort. Q3 the feigned retreat. Q4 sort reasons into the 4 groups. Q5 true/false. Q6 Bayeux Tapestry as a source (made for the Normans). Q7 Hugo the hare's diary. Q8 Harold's mistake or William's choice. Q9 map. Q10 word match.</li>
+      <li><b>Booklet hunt:</b> p.14, who wrote the extract (William of Poitiers); p.15, what the E in PEA stands for (Evidence). Not scored. She does not write the PEA paragraph here; that's her class task.</li>
+    </ul>
+    <p>To check: details beyond our booklet notes (the wind changing, the helmet story, ~250-mile march) are standard KS3 and ours. How Harold died is not described (no arrow detail). Textbook p.22 (The Battle of Hastings) hasn't been photographed. Not covered: William securing control (booklet pp.16–17). Memory tricks are ours.</p>
+  </details>
+</div>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const kw=(w,label)=>`<button type="button" class="kw" data-kw="${w}">${label||w}</button>`;
+const score={};
+const esc=t=>String(t).replace(/"/g,'&quot;');
+function qcard(id,pic,text,opts,ans,hint,why){
+  return `<div class="qcard" data-id="${id}" data-ans="${ans}" data-hint="${esc(hint)}"${why?` data-why="${esc(why)}"`:""}>
+    <div class="what"><span class="pic" aria-hidden="true">${pic}</span><span>${text}</span></div>
+    <div class="choices">${opts.map(o=>`<button type="button" class="choice" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>
+    <p class="fb" aria-live="polite"></p></div>`;
+}
+let BASKETS={a:{icon:"",label:""},b:{icon:"",label:""}};
+function baskets(a,b){
+  BASKETS={a,b};
+  return `<div class="baskets">
+    <div class="basket ba"><h3>${a.icon} ${a.label}</h3>${a.hint?`<p class="hint">${a.hint}</p>`:""}<div class="chips" id="bk-a"></div></div>
+    <div class="basket bb"><h3>${b.icon} ${b.label}</h3>${b.hint?`<p class="hint">${b.hint}</p>`:""}<div class="chips" id="bk-b"></div></div>
+  </div>`;
+}
+function sortCard(id,pic,chip,text,ans,hint){
+  return `<div class="qcard sort" data-id="${id}" data-ans="${ans}" data-chip="${esc(chip)}" data-hint="${esc(hint)}">
+    <div class="what"><span class="pic" aria-hidden="true">${pic}</span><span>${text}</span></div>
+    <div class="choices"><button type="button" class="choice c-a" data-v="a">${BASKETS.a.icon} ${BASKETS.a.short||BASKETS.a.label}</button><button type="button" class="choice c-b" data-v="b">${BASKETS.b.icon} ${BASKETS.b.short||BASKETS.b.label}</button></div>
+    <p class="fb" aria-live="polite"></p></div>`;
+}
+function orderTask(id,title){
+  return `<div class="task qcard order" data-id="${id}">
+    <div class="task-title">${title}</div>
+    <ol class="order-list"></ol><div class="steps-pool"></div><p class="fb" aria-live="polite"></p></div>`;
+}
+function initOrder(id,steps){
+  const card=stage.querySelector(`[data-id="${id}"]`), pool=card.querySelector(".steps-pool"), done=card.querySelector(".order-list"), fb=card.querySelector(".fb");
+  let next=0;
+  const sh=steps.map((s,i)=>[s,i]).sort(()=>Math.random()-.5);
+  if(sh[0][1]===0) sh.push(sh.shift());
+  pool.innerHTML=sh.map(([s,i])=>`<button type="button" class="choice ostep" data-i="${i}">${s[0]}</button>`).join("");
+  pool.addEventListener("click",e=>{
+    const b=e.target.closest(".ostep"); if(!b) return;
+    if(+b.dataset.i===next){
+      done.insertAdjacentHTML("beforeend",`<li><span class="num">${next+1}</span><span>${steps[next][0]}</span></li>`);
+      b.remove(); next++;
+      fb.className="fb good"; fb.textContent=next<steps.length?"✅ Yes! What comes next?":"✅ Perfect order! Great thinking.";
+      if(next===steps.length){card.classList.add("right");if(!(id in score))score[id]=!card.dataset.missed;updateNext();}
+    }else{
+      card.dataset.missed="1"; card.classList.remove("wrong"); void card.offsetWidth; card.classList.add("wrong");
+      fb.className="fb try"; fb.textContent="Good try! Hint: "+steps[next][1];
+    }
+  });
+}
+
+/* Book hunt: practise finding answers in the textbook */
+const huntHow=pg=>`<ul class="points">
+  <li><span class="ico">📖</span><span>Get your textbook. Turn to <span class="pg">${pg}</span></span></li>
+  <li><span class="ico">👀</span><span>Look at the headings, <b>bold words</b> and pictures.</span></li>
+  <li><span class="ico">☝️</span><span>Find the clue word. Read the sentence around it.</span></li>
+</ul>`;
+function huntScene(o){
+  return { tag:"Book hunt", hunt:true, title:"Find it in your textbook!",
+   say:o.say,
+   body:()=>`
+   <div class="hunt-box"><b>📖 Detective time!</b><span>${o.intro}</span></div>
+   ${huntHow(o.pages)}
+   <div class="cards">
+     ${qcard("h-0","📖",`Have you found ${o.pages}?`,[["y","Yes, I've found it!"]],"*","","✅ Great! Now hunt for the answers.")}
+     ${o.qs.map((q,i)=>qcard(`h-${i+1}`,q[0],q[1],q[2],q[3],q[4])).join("")}
+   </div>
+   <div class="think">🌟 Finding answers in your book is a real skill. You did it!</div>`};
+}
+
+const defs={
+  "Battle of Hastings":"The battle on 14 October 1066 where William of Normandy beat King Harold.",
+  "shield wall":"A line of English soldiers standing close together, shields touching, like a wall.",
+  housecarls:"Harold's best, full-time soldiers. They fought with big axes.",
+  fyrd:"An army of ordinary men called up to fight for the king.",
+  knights:"Soldiers who fought on horseback. William had lots of them.",
+  archers:"Soldiers who fire arrows with bows.",
+  "feigned retreat":"Pretending to run away, then turning round to attack. 'Feigned' means pretend.",
+  "Bayeux Tapestry":"A very long embroidered cloth that tells the story of 1066 in pictures. Made for the Normans.",
+  source:"Something from the past that tells us about the past, like a picture or a piece of writing.",
+  Normans:"People from Normandy, in northern France. William was their duke.",
+  "Anglo-Saxons":"The English people who lived in England before 1066."
+};
+const hooks={};
+const remind=pts=>`<details class="reminder"><summary>💡 Stuck? Tap for a reminder</summary><ul class="points">${pts.map(p=>`<li><span class="ico">${p[0]}</span><span>${p[1]}</span></li>`).join("")}</ul></details>`;
+const svgWrap=(vb,label,inner,cap)=>`<div class="figure"><svg viewBox="${vb}" role="img" aria-label="${esc(label)}">${inner}</svg>${cap?`<span class="cap">${cap}</span>`:""}</div>`;
+const T=(x,y,t,a,s,c)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" font-family="Fredoka,sans-serif" font-size="${s||15}" font-weight="600" fill="${c||"var(--ink)"}">${t}</text>`;
+/* simple map of England: places marked */
+const H=(x,y,t,a,s,c)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" font-family="Fredoka,sans-serif" font-size="${s||14}" font-weight="600" fill="${c||"var(--ink)"}" paint-order="stroke" stroke="var(--card)" stroke-width="5" stroke-linejoin="round">${t}</text>`;
+const mapEng=(extra,label,cap)=>svgWrap("0 0 300 365",label||"A simple map of England.",
+  `<path d="M150 20 L175 70 L190 110 L215 140 L215 165 L235 185 L225 200 L265 205 L275 225 L265 250 L250 265 L275 280 L270 295 L230 305 L205 308 L160 312 L130 315 L100 318 L70 322 L25 338 L60 305 L95 285 L100 255 L95 220 L110 200 L105 170 L110 140 L100 100 L115 70 L125 30 Z" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`+
+  `<circle cx="180" cy="150" r="7" fill="var(--contact)"/>`+H(178,178,"Stamford Bridge")+
+  `<circle cx="235" cy="258" r="7" fill="var(--ink)"/>`+H(224,252,"London","end")+
+  `<circle cx="212" cy="302" r="7" fill="var(--gap)"/>`+H(222,330,"Hastings","start")+
+  `<circle cx="190" cy="306" r="5" fill="var(--gap)"/>`+H(178,334,"Pevensey","end",13)+
+  H(150,358,"↓ across the sea to Normandy (France)","middle",13,"var(--muted)")+(extra||""),cap);
+const line=(x1,y1,x2,y2,col)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${col}" stroke-width="4" stroke-dasharray="8 6" fill="none" marker-end="url(#ah)"/>`;
+const defsArrow=`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--contact)"/></marker></defs>`;
+const whyOpts=[["p","📋 Preparations"],["h","😓 Harold's mistakes"],["w","🦁 William's leadership"],["l","🍀 Luck"]];
+
+const scenes=[
+ { tag:"Learn A", learn:true, title:"A tired army",
+   say:"Let's remember first. Harold beat the Vikings at Stamford Bridge in the north. Then William landed in the south. Harold's tired army marched all the way back. The Battle of Hastings was on the 14th of October 1066. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">⚔️</span><span>Harold beat the Vikings at Stamford Bridge, in the north.</span></li>
+     <li><span class="ico">🥾</span><span>William landed in the south. Harold's tired army marched back.</span></li>
+     <li><span class="ico">📅</span><span>The ${kw("Battle of Hastings")}: 14 October 1066.</span></li>
+   </ul>
+   ${mapEng(defsArrow+line(183,160,230,246,"var(--contact)")+line(232,268,215,290,"var(--contact)"),"Map of England. Harold marches from Stamford Bridge in the north, to London, then to Hastings in the south.","Harold's long march south (about 250 miles!).")}
+   <div class="mnemonic"><b>Memory trick 🎵</b><p>"In <b>ten-sixty-six</b>, William played his <b>tricks</b>."</p></div>
+   <div class="cards">${qcard("ra-0","📅","When was the Battle of Hastings?",[["o","14 October 1066"],["c","Christmas Day 1066"],["s","793"]],"o","Autumn 1066. Christmas came after…")}</div>`},
+
+ { tag:"Learn B", learn:true, title:"The two armies",
+   say:"Harold's English army stood on top of a hill. They made a shield wall. William's Norman army had archers, foot soldiers and knights on horses. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">⛰️</span><span>Harold's English army stood on top of a hill.</span></li>
+     <li><span class="ico">🛡️</span><span>They made a ${kw("shield wall")}: shields touching, like a wall.</span></li>
+     <li><span class="ico">🐎</span><span>William's ${kw("Normans")} had ${kw("archers")}, foot soldiers and ${kw("knights")} on horses.</span></li>
+   </ul>
+   <table class="tbl"><tr><th>🛡️ Harold (English)</th><th>🐎 William (Norman)</th></tr>
+     <tr><td>on top of the hill</td><td>at the bottom</td></tr>
+     <tr><td>shield wall</td><td>archers 🏹</td></tr>
+     <tr><td>${kw("housecarls")} with axes 🪓</td><td>knights on horses 🐎</td></tr>
+     <tr><td>tired from marching</td><td>rested, ready</td></tr></table>
+   <div class="mnemonic"><b>Memory trick 🛡️</b><p>The shield wall is like dancers in a line, arms linked. Nobody gets through… <b>while they hold on</b>!</p></div>
+   <div class="cards">${qcard("rb-0","🛡️","The English stood close together with shields touching. This is a…",[["s","shield wall"],["c","castle"]],"s","Like dancers with arms linked…")}</div>`},
+
+ { tag:"Learn C", learn:true, title:"How the battle went",
+   say:"The battle lasted all day. At first, the shield wall held. Then the Normans pretended to run away. Some English chased them down the hill and broke the wall. By evening, Harold was killed and the Normans won. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">🌅</span><span>Morning: the Normans attack uphill. The shield wall holds.</span></li>
+     <li><span class="ico">🏃</span><span>Afternoon: Normans pretend to run away. Some English chase them!</span></li>
+     <li><span class="ico">🌇</span><span>Evening: the wall is broken. Harold is killed. William wins.</span></li>
+   </ul>
+   <div class="sum"><span class="box"><span class="e">🛡️</span>Wall holds</span><b>→</b><span class="box"><span class="e">🏃</span>Pretend to run</span><b>→</b><span class="box"><span class="e">💔</span>Wall breaks</span><b>→</b><span class="box res"><span class="e">👑</span>William wins</span></div>
+   <p>Pretending to run away is called a ${kw("feigned retreat")}.</p>
+   <div class="mnemonic"><b>Memory trick 🎭</b><p>"<b>Feigned</b>" sounds like "<b>faint</b>". The Normans put on a fake show, like actors!</p></div>
+   <div class="cards">${qcard("rc-0","🏃","Why did some English leave the shield wall?",[["c","to chase Normans who pretended to run"],["l","to eat lunch"]],"c","The Normans were acting…")}</div>`},
+
+ { tag:"Learn D", learn:true, title:"Why did William win?",
+   say:"Historians sort the reasons into four groups. Preparations: William's good planning. Harold's mistakes. William's leadership. And luck. Quick check question.",
+   body:()=>`
+   <ul class="points">
+     <li><span class="ico">🗂️</span><span>Historians sort the reasons into 4 groups.</span></li>
+     <li><span class="ico">🧩</span><span>Most reasons fit one group best.</span></li>
+     <li><span class="ico">⚖️</span><span>Then they decide which group mattered most.</span></li>
+   </ul>
+   <table class="tbl"><tr><th>Group</th><th>Example</th></tr>
+     <tr><td>📋 Preparations</td><td>William brought ships, horses and archers</td></tr>
+     <tr><td>😓 Harold's mistakes</td><td>he fought before his tired men had rested</td></tr>
+     <tr><td>🦁 William's leadership</td><td>he lifted his helmet to show he was alive</td></tr>
+     <tr><td>🍀 Luck</td><td>the Vikings invaded first, in the north</td></tr></table>
+   <div class="mnemonic"><b>Memory trick 🐴</b><p><b>P</b>retty <b>H</b>orses <b>L</b>ove <b>L</b>eaping: <b>P</b>reparations, <b>H</b>arold's mistakes, <b>L</b>eadership, <b>L</b>uck.</p></div>
+   <div class="cards">${qcard("rd-0","🍀","The Vikings invaded the north just before William came. That was…",[["l","luck"],["p","preparations"]],"l","William didn't plan that!")}</div>
+   <div class="think">⭐ Great remembering! Now the 10 test questions. You can still tap 💡 if you get stuck.</div>`},
+
+ { tag:"Question 1", title:"What happened when?",
+   say:"Put the events of autumn 1066 in order.",
+   body:()=>`
+   ${remind([["⬆️","North first: Stamford Bridge."],["⬇️","Then south: William lands, Hastings, then Christmas."]])}
+   ${orderTask("t1-order","Put the events in order. Tap the first one.")}`,
+   after:()=>initOrder("t1-order",[
+     ["⚔️ Harold beats Hardrada at Stamford Bridge.","North first…"],
+     ["⛵ William lands at Pevensey.","Who arrives in the south?"],
+     ["🥾 Harold's army marches south.","Harold hears the news…"],
+     ["🛡️ The Battle of Hastings, 14 October.","The big battle…"],
+     ["👑 William is crowned on Christmas Day.","The very end of 1066…"]
+   ])},
+
+ { tag:"Question 2", title:"Which army?",
+   say:"Was each thing part of Harold's English army or William's Norman army? Sort them.",
+   body:()=>`
+   ${remind([["🛡️","English: hilltop, shield wall, axes, tired."],["🐎","Normans: archers, knights on horses."]])}
+   <div class="task">
+     <div class="task-title">English or Norman? Tap a basket.</div>
+     ${baskets({icon:"🛡️",label:"Harold's English"},{icon:"🐎",label:"William's Normans"})}
+     <div class="cards">${[
+       ["🛡️","shield wall","Made a shield wall","a","Who stood in a line?"],
+       ["🐎","knights","Knights on horses","b","Who had horses?"],
+       ["⛰️","on the hill","Stood on top of the hill","a","Who got there first?"],
+       ["🏹","archers","Lots of archers","b","Who fired arrows uphill?"],
+       ["😴","tired","Tired from a long march","a","Who marched from the north?"]
+     ].map((c,i)=>sortCard(`t2-${i}`,c[0],c[1],c[2],c[3],c[4])).join("")}</div>
+   </div>`},
+
+ { tag:"Question 3", title:"The clever trick",
+   say:"Think about the Normans' trick. Answer the questions.",
+   body:()=>`
+   ${remind([["🎭","Feigned = pretend. Like 'faint' – a fake show."],["🏃","Some English chased them and left the wall."]])}
+   <div class="cards">
+     ${qcard("t3-0","🎭","A feigned retreat means…",[["p","pretending to run away"],["r","really running away"]],"p","Feigned = fake…")}
+     ${qcard("t3-1","🏃","What did some English soldiers do?",[["c","chased the Normans down the hill"],["s","stayed still in the wall"]],"c","They fell for the trick…")}
+     ${qcard("t3-2","💔","What did this do to the shield wall?",[["b","made gaps in it"],["m","made it stronger"]],"b","People left the line…")}
+   </div>`},
+
+ { tag:"Question 4", title:"Sort the reasons",
+   say:"Which group does each reason belong to? Pretty Horses Love Leaping.",
+   body:()=>`
+   ${remind([["📋","Preparations = planning before. Luck = nobody planned it."],["😓","Harold's mistakes vs 🦁 William's leadership: who did it?"]])}
+   <div class="cards">
+     ${qcard("t4-0","⛵","William built hundreds of ships to carry his horses.",whyOpts,"p","He did this before the battle…")}
+     ${qcard("t4-1","🌬️","The wind changed at just the right time for William to sail.",whyOpts,"l","Nobody can control the wind!")}
+     ${qcard("t4-2","🪖","William lifted his helmet to show his men he was alive.",whyOpts,"w","He led his men…")}
+     ${qcard("t4-3","🥾","Harold rushed into battle before more soldiers arrived.",whyOpts,"h","Whose choice was that?")}
+   </div>`},
+
+ { tag:"Question 5", title:"True or false?",
+   say:"Read each sentence. Is it true or false?",
+   body:()=>`
+   ${remind([["⛰️","Harold's army was on top of the hill."],["👑","William won and was crowned at Christmas."]])}
+   <div class="cards">
+     ${qcard("t5-0","⛰️","The English army stood at the bottom of the hill.",[["t","True"],["f","False"]],"f","Who had the high ground?")}
+     ${qcard("t5-1","🌇","The battle lasted most of the day.",[["t","True"],["f","False"]],"t","Morning, afternoon, evening…")}
+     ${qcard("t5-2","👑","Harold won the Battle of Hastings.",[["t","True"],["f","False"]],"f","Who was crowned at Christmas?")}
+     ${qcard("t5-3","😴","Harold's soldiers were tired from marching.",[["t","True"],["f","False"]],"t","Where had they come from?")}
+   </div>`},
+
+ { tag:"Question 6", title:"The Bayeux Tapestry",
+   say:"Professor Owl shows you the Bayeux Tapestry. It is a very long embroidery that tells the story of 1066 in pictures. It was made for the Normans. Answer her questions.",
+   body:()=>`
+   <div class="think">🦉🧵 Professor Owl says: "The ${kw("Bayeux Tapestry")} is a ${kw("source")}. It tells the story of 1066 in pictures, like a comic strip. It was made for the Normans, after they won."</div>
+   ${svgWrap("0 0 320 90","A long strip of cloth with little stitched pictures of ships, horses and soldiers.",`<rect x="6" y="14" width="308" height="62" rx="6" fill="#F3E6C8" stroke="#8B6B3A" stroke-width="3"/>`+T(50,56,"⛵","middle",26)+T(110,56,"🐎","middle",26)+T(170,56,"🛡️","middle",26)+T(230,56,"🏹","middle",26)+T(285,56,"👑","middle",26),"Our simple drawing of a tapestry strip.")}
+   ${remind([["🧵","It's pictures stitched on cloth, like a comic strip."],["🐎","It was made for the winners, the Normans."]])}
+   <div class="cards">
+     ${qcard("t6-0","🧵","The tapestry tells the story using…",[["p","stitched pictures"],["b","a printed book"]],"p","Like a comic strip on cloth…")}
+     ${qcard("t6-1","🐎","Who was it made for?",[["n","the Normans"],["e","the English"]],"n","The winners…")}
+     ${qcard("t6-2","🤔","So it might show William as…",[["g","a good, brave leader"],["b","a bad, weak leader"]],"g","Would the winners make him look bad?")}
+   </div>`},
+
+ { tag:"Question 7", title:"Hugo the hare's diary",
+   say:"Hugo the hare was a Norman knight's horse groom. Read his diary. Which part of the battle is he talking about?",
+   body:()=>`
+   <div class="think">🐰📜 Hugo the hare looks after a Norman knight's horse. He keeps a diary of the battle.</div>
+   ${remind([["🌅","Morning: wall holds. Afternoon: pretend to run."],["🌇","Evening: wall breaks, Harold killed."]])}
+   <div class="cards">
+     ${qcard("t7-0","📜","\"We charged up the hill, but their shields didn't move at all!\"",[["m","morning"],["e","evening"]],"m","The wall still holds…")}
+     ${qcard("t7-1","📜","\"Our knights turned and galloped away. But it was only a trick!\"",[["a","afternoon"],["m","morning"]],"a","The feigned retreat…")}
+     ${qcard("t7-2","📜","\"Their king has fallen! Duke William has won!\"",[["e","evening"],["a","afternoon"]],"e","The end of the day…")}
+   </div>`},
+
+ { tag:"Question 8", title:"Harold or William?",
+   say:"Was each one a mistake by Harold, or a good choice by William? Sort them.",
+   body:()=>`
+   ${remind([["😓","Harold: rushed, tired men, wall broken."],["🦁","William: planned, tricked, led his men."]])}
+   <div class="task">
+     <div class="task-title">Harold's mistake or William's good choice? Tap a basket.</div>
+     ${baskets({icon:"😓",label:"Harold's mistake",short:"Harold"},{icon:"🦁",label:"William's good choice",short:"William"})}
+     <div class="cards">${[
+       ["🥾","no rest","Fought before his men could rest","a","Whose tired army?"],
+       ["🎭","the trick","Used a feigned retreat","b","Who tricked who?"],
+       ["🏹","archers","Brought lots of archers","b","Who had archers?"],
+       ["🛡️","men left the wall","His men left the shield wall","a","Whose wall?"]
+     ].map((c,i)=>sortCard(`t8-${i}`,c[0],c[1],c[2],c[3],c[4])).join("")}</div>
+   </div>`},
+
+ { tag:"Question 9", title:"The map",
+   say:"Look at the map. Answer the questions.",
+   body:()=>`
+   ${mapEng("","Map of England with Stamford Bridge in the north, London, and Hastings and Pevensey on the south coast. Normandy is across the sea to the south.")}
+   ${remind([["⬆️","Stamford Bridge is in the north."],["⬇️","Hastings is on the south coast, near Pevensey."]])}
+   <div class="cards">
+     ${qcard("t9-0","🧭","Harold marched from Stamford Bridge to Hastings. Which way?",[["s","north to south"],["n","south to north"]],"s","Stamford Bridge is near the top…")}
+     ${qcard("t9-1","⛵","Where did William land?",[["p","Pevensey"],["y","York"],["l","London"]],"p","On the south coast…")}
+     ${qcard("t9-2","🇫🇷","William sailed from…",[["n","Normandy, in France"],["s","Scandinavia"]],"n","Normans come from…")}
+   </div>`},
+
+ { tag:"Question 10", title:"Word match",
+   say:"Last one! Match each meaning to the right word.",
+   body:()=>`
+   ${remind([["🛡️","Shield wall: shields touching."],["🎭","Feigned retreat: pretend to run."]])}
+   <div class="cards">
+     ${qcard("t10-0","🛡️","Soldiers in a line with their shields touching.",[["s","shield wall"],["k","knights"],["t","tapestry"]],"s","Like dancers with arms linked…")}
+     ${qcard("t10-1","🎭","Pretending to run away, then turning to attack.",[["f","feigned retreat"],["s","shield wall"],["h","housecarls"]],"f","A fake show…")}
+     ${qcard("t10-2","🐎","Soldiers who fought on horseback.",[["k","knights"],["a","archers"],["h","housecarls"]],"k","William had lots of these…")}
+     ${qcard("t10-3","🧵","A long cloth telling the story of 1066 in pictures.",[["b","Bayeux Tapestry"],["d","Domesday Book"],["c","Anglo-Saxon Chronicle"]],"b","Stitched pictures…")}
+   </div>`},
+
+ { tag:"Book hunt", hunt:true, title:"Find it in your booklet!",
+   say:"Book hunt! Get Ms Hart's booklet, The Making of England. Turn to page 14, then page 15. Look at the headings, bold words and pictures. Then answer the questions.",
+   body:()=>`
+   <div class="hunt-box"><b>📖 Detective time!</b><span>Ms Hart's booklet has two pages on Hastings. Can you find these answers?</span></div>
+   ${huntHow("booklet pages 14–15")}
+   <div class="cards">
+     ${qcard("h-0","📖","Have you found booklet pages 14–15?",[["y","Yes, I've found them!"]],"*","","✅ Great! Now hunt for the answers.")}
+     ${qcard("h-1","✍️","Page 14: there is a piece of writing about the battle. Who wrote it?",[["p","William of Poitiers"],["a","Bishop Asser"],["c","King Cnut"]],"p","Look just above or below the writing. Find a name.")}
+     ${qcard("h-2","✏️","Page 15 shows how to write a paragraph with PEA. What does the E stand for?",[["e","Evidence"],["n","Enemy"],["x","Exciting"]],"e","Find the letters P, E, A. Read the word next to E.")}
+   </div>
+   <div class="think">🌟 Finding answers in your booklet is a real skill. You did it!</div>`},
+
+ { tag:"Finish", title:"Test complete!", say:"Well done! You finished the whole test and the book hunt. Here are the words you used.",
+   body:()=>{
+     const ks=Object.keys(score).filter(k=>!/^[rh]/.test(k)), tot=ks.length, first=ks.filter(k=>score[k]).length;
+     return `
+   <div class="finish">
+     <div class="big-stars" aria-hidden="true">⭐⭐⭐⭐⭐</div>
+     <p><b>Fantastic effort!</b> You kept going right to the end.</p>
+     <div class="scorebox"><span class="n">${first} / ${tot}</span><span>right first time</span></div>
+     <p>📖 And you found answers in your booklet. Super detective work!</p>
+     <p>Every hint you used and fixed is learning too. 💪</p>
+     <p>Tap a word to check what it means:</p>
+     <div class="wordbank">${["Battle of Hastings","shield wall","housecarls","knights","archers","feigned retreat","Bayeux Tapestry","source"].map(w=>kw(w)).join("")}</div>
+     <p style="color:var(--muted)">Tell a grown-up: which reason do YOU think mattered most? Pretty Horses Love Leaping!</p>
+   </div>`}}
+];
+
+
+const praise=["Yes! Great thinking.","Spot on!","Brilliant!","You got it!","Super work!"];
+let cur=0;
+const stage=$("#stage"), trail=$("#trail");
+function render(){
+  const s=scenes[cur]; stopSpeech();
+  stage.innerHTML=`<section class="scene" aria-labelledby="st">
+    <div class="scene-head"><div><span class="tag">${s.tag}</span><h2 id="st">${s.title}</h2></div>
+    ${canSpeak?`<button type="button" class="say-btn" id="say" aria-pressed="false">🔊 Read to me</button>`:""}</div>
+    ${s.body()}</section>`;
+  if(cur===scenes.length-1) setTimeout(markDone,0);
+  if(s.after) s.after();
+  const nL=scenes.filter(x=>x.learn).length;
+  trail.innerHTML=scenes.map((x,i)=>`<li class="${x.learn?"lrn":""}${x.hunt?" hunt":""} ${i<cur?"done":""} ${i===cur?"on":""}" aria-current="${i===cur?"step":"false"}">${x.learn?x.tag.slice(-1):x.hunt?"📖":(i===scenes.length-1?"★":i+1-nL)}</li>${i===nL-1?'<li class="brk" aria-hidden="true"></li>':""}`).join("");
+  $("#back").disabled=cur===0; $("#next").hidden=cur===scenes.length-1;
+  updateNext(); window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+}
+function remaining(){return [...stage.querySelectorAll(".qcard")].filter(c=>!c.classList.contains("right")).length}
+function updateNext(){const left=remaining();$("#next").disabled=left>0;$("#lockNote").textContent=left>0?`${left} left to try`:"";}
+stage.addEventListener("click",e=>{
+  const k=e.target.closest(".kw"); if(k){toggleDef(k);return;}
+  const c=e.target.closest(".choice:not(.ostep)"); if(c){answer(c);return;}
+  if(e.target.closest("#say")) speak();
+});
+function toggleDef(k){
+  const nx=k.nextElementSibling;
+  if(nx&&nx.classList.contains("def")){nx.remove();return;}
+  const d=document.createElement("span"); d.className="def"; d.textContent=defs[k.dataset.kw]||""; k.after(d);
+}
+function answer(btn){
+  const card=btn.closest(".qcard"); if(!card||card.dataset.ans===undefined||card.classList.contains("right"))return;
+  const fb=card.querySelector(".fb"), any=card.dataset.ans==="*";
+  if(any||btn.dataset.v===card.dataset.ans){
+    card.classList.add("right"); fb.className="fb good"; if(!(card.dataset.id in score))score[card.dataset.id]=!card.dataset.missed;
+    fb.textContent=any?(card.dataset.why||"✅ Thank you for choosing."):("✅ "+praise[Math.floor(Math.random()*praise.length)]+(card.dataset.why?" "+card.dataset.why:""));
+    card.querySelectorAll(".choice").forEach(b=>{b.disabled=true;if(b!==btn)b.style.opacity=.4});
+    if(card.classList.contains("sort")){
+      const chip=document.createElement("span"); chip.className="chip"; chip.textContent=card.dataset.chip;
+      $("#bk-"+card.dataset.ans).appendChild(chip);
+    }
+    if(card.dataset.on) (hooks[card.dataset.on]||(()=>{}))(btn.dataset.v,card);
+    updateNext();
+  }else{
+    card.dataset.missed="1"; card.classList.remove("wrong"); void card.offsetWidth; card.classList.add("wrong");
+    fb.className="fb try"; fb.textContent="Good try! Hint: "+card.dataset.hint;
+  }
+}
+const canSpeak=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+function stopSpeech(){try{if(canSpeak)speechSynthesis.cancel()}catch(e){}}
+function speak(){
+  const b=$("#say");
+  try{
+    if(speechSynthesis.speaking){stopSpeech();b.setAttribute("aria-pressed","false");return;}
+    const u=new SpeechSynthesisUtterance(scenes[cur].title+". "+scenes[cur].say);
+    const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang)); if(v)u.voice=v;
+    u.lang="en-GB"; u.rate=.85; u.onend=()=>b&&b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-pressed","true"); speechSynthesis.speak(u);
+  }catch(e){b.textContent="Sound not available";b.disabled=true;}
+}
+$("#next").addEventListener("click",()=>{if(cur<scenes.length-1){cur++;render();}});
+$("#back").addEventListener("click",()=>{if(cur>0){cur--;render();}});
+/* progress: remember finished pages on this phone, and let her tell a grown-up */
+let logged=false;
+function finishScore(){try{if(typeof score==="undefined")return "";const ks=Object.keys(score).filter(k=>!/^[rh]/.test(k));return ks.length?ks.filter(k=>score[k]).length+"/"+ks.length:"";}catch(e){return ""}}
+function markDone(){
+  const s=finishScore(), page=location.pathname.split("/").pop()||"";
+  if(!logged){logged=true;
+    try{const L=JSON.parse(localStorage.getItem("sophia-log")||"[]");L.push({p:page,t:document.title,at:new Date().toISOString(),s});localStorage.setItem("sophia-log",JSON.stringify(L.slice(-300)));}catch(e){}
+  }
+  const f=document.querySelector("#stage .finish"); if(!f||f.querySelector(".tell"))return;
+  f.insertAdjacentHTML("beforeend",`<button type="button" class="btn next tell">📨 Tell a grown-up I finished</button><p class="fb tellfb" aria-live="polite"></p>`);
+  f.querySelector(".tell").addEventListener("click",async()=>{
+    const d=new Date().toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    const msg=`🌟 Sophia finished "${document.title}" on ${d}.`+(s?` Score: ${s} right first time.`:"");
+    const fb=f.querySelector(".tellfb");
+    try{if(navigator.share){await navigator.share({text:msg});fb.className="fb good tellfb";fb.textContent="✅ Sent! Well done.";return;}}catch(e){if(e&&e.name==="AbortError")return;}
+    try{await navigator.clipboard.writeText(msg);fb.className="fb good tellfb";fb.textContent="✅ Copied! Paste it into a message to a grown-up.";}catch(e){fb.className="fb tellfb";fb.textContent=msg;}
+  });
+}
+render();
+})();
+
+</script>
+</body>
+</html>
