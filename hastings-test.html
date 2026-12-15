@@ -208,7 +208,7 @@ details.reminder[open] summary{margin-bottom:10px}
       <li>Q1 autumn 1066 order. Q2 English or Norman sort. Q3 the feigned retreat. Q4 sort reasons into the 4 groups. Q5 true/false. Q6 Bayeux Tapestry as a source (made for the Normans). Q7 Hugo the hare's diary. Q8 Harold's mistake or William's choice. Q9 map. Q10 word match.</li>
       <li><b>Booklet hunt:</b> p.14, who wrote the extract (William of Poitiers); p.15, what the E in PEA stands for (Evidence). Not scored. She does not write the PEA paragraph here; that's her class task.</li>
     </ul>
-    <p>To check: details beyond our booklet notes (the wind changing, the helmet story, ~250-mile march) are standard KS3 and ours. How Harold died is not described (no arrow detail). Textbook p.22 (The Battle of Hastings) hasn't been photographed. Not covered: William securing control (booklet pp.16–17). Memory tricks are ours.</p>
+    <p>To check: details beyond our booklet notes (the wind changing, the helmet story, ~250-mile march) are standard KS3 and ours. Learn C and Q6 include the arrow in the eye, and that historians argue whether the tapestry figure is Harold. Textbook p.22 (The Battle of Hastings) hasn't been photographed. Not covered: William securing control (booklet pp.16–17). Memory tricks are ours.</p>
   </details>
 </div>
 <script>
@@ -342,12 +342,12 @@ const scenes=[
    <div class="cards">${qcard("rb-0","🛡️","The English stood close together with shields touching. This is a…",[["s","shield wall"],["c","castle"]],"s","Like dancers with arms linked…")}</div>`},
 
  { tag:"Learn C", learn:true, title:"How the battle went",
-   say:"The battle lasted all day. At first, the shield wall held. Then the Normans pretended to run away. Some English chased them down the hill and broke the wall. By evening, Harold was killed and the Normans won. Quick check question.",
+   say:"The battle lasted all day. At first, the shield wall held. Then the Normans pretended to run away. Some English chased them down the hill and broke the wall. By evening, Harold was killed, maybe by an arrow in his eye, and the Normans won. Quick check question.",
    body:()=>`
    <ul class="points">
      <li><span class="ico">🌅</span><span>Morning: the Normans attack uphill. The shield wall holds.</span></li>
      <li><span class="ico">🏃</span><span>Afternoon: Normans pretend to run away. Some English chase them!</span></li>
-     <li><span class="ico">🌇</span><span>Evening: the wall is broken. Harold is killed. William wins.</span></li>
+     <li><span class="ico">🌇</span><span>Evening: the wall breaks. Harold is killed, maybe by an arrow in the eye! William wins.</span></li>
    </ul>
    <div class="sum"><span class="box"><span class="e">🛡️</span>Wall holds</span><b>→</b><span class="box"><span class="e">🏃</span>Pretend to run</span><b>→</b><span class="box"><span class="e">💔</span>Wall breaks</span><b>→</b><span class="box res"><span class="e">👑</span>William wins</span></div>
    <p>Pretending to run away is called a ${kw("feigned retreat")}.</p>
@@ -437,11 +437,12 @@ const scenes=[
    body:()=>`
    <div class="think">🦉🧵 Professor Owl says: "The ${kw("Bayeux Tapestry")} is a ${kw("source")}. It tells the story of 1066 in pictures, like a comic strip. It was made for the Normans, after they won."</div>
    ${svgWrap("0 0 320 90","A long strip of cloth with little stitched pictures of ships, horses and soldiers.",`<rect x="6" y="14" width="308" height="62" rx="6" fill="#F3E6C8" stroke="#8B6B3A" stroke-width="3"/>`+T(50,56,"⛵","middle",26)+T(110,56,"🐎","middle",26)+T(170,56,"🛡️","middle",26)+T(230,56,"🏹","middle",26)+T(285,56,"👑","middle",26),"Our simple drawing of a tapestry strip.")}
-   ${remind([["🧵","It's pictures stitched on cloth, like a comic strip."],["🐎","It was made for the winners, the Normans."]])}
+   ${remind([["🧵","It's pictures stitched on cloth, made for the winners, the Normans."],["🏹","It shows a man with an arrow in his eye. Historians argue: is it Harold?"]])}
    <div class="cards">
      ${qcard("t6-0","🧵","The tapestry tells the story using…",[["p","stitched pictures"],["b","a printed book"]],"p","Like a comic strip on cloth…")}
      ${qcard("t6-1","🐎","Who was it made for?",[["n","the Normans"],["e","the English"]],"n","The winners…")}
      ${qcard("t6-2","🤔","So it might show William as…",[["g","a good, brave leader"],["b","a bad, weak leader"]],"g","Would the winners make him look bad?")}
+     ${qcard("t6-3","🏹","The tapestry shows a man with an arrow in his eye, near Harold's name. Is it definitely Harold?",[["n","No. Historians still argue about it."],["y","Yes. Everyone agrees."]],"n","Sources can be tricky. Do historians always agree?")}
    </div>`},
 
  { tag:"Question 7", title:"Hugo the hare's diary",

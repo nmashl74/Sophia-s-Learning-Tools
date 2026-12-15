@@ -208,7 +208,7 @@ details.reminder[open] summary{margin-bottom:10px}
       <li>Q1 donor/recipient sort. Q2 which organ. Q3 living donor or after death. Q4 the castle guards. Q5 true/false. Q6 Dottie the dormouse's kidney. Q7 transplant steps in order. Q8 good thing or problem. Q9 spelling check. Q10 word match.</li>
       <li><b>Book hunt (p.20):</b> any-answer, as we have no photo of the page. She finds an organ and a bold word and explains it to you. Not scored.</li>
     </ul>
-    <p><b>Please check:</b> we have no photo of p.20, so this uses standard Year 7 content. The book may use other words (e.g. "immune system", "tissue type" or "anti-rejection drugs"). Death is mentioned gently ("people who have died and chose to help"). The page does not explain the UK opt-out law; you may want to talk about family wishes yourselves. A photo of p.20 would let me match the words and give the hunt real questions. Memory tricks are ours.</p>
+    <p><b>Please check:</b> we have no photo of p.20, so this uses standard Year 7 content. The book may use other words (e.g. "immune system", "tissue type" or "anti-rejection drugs"). Learn D and Q5 include the UK opt-out law: adults are donors unless they opt out, and families are still asked (all four UK countries, checked 15 Dec 2026). A photo of p.20 would let me match the words and give the hunt real questions. Memory tricks are ours.</p>
   </details>
 </div>
 <script>
@@ -293,6 +293,7 @@ const defs={
   match:"A donor organ that is a close fit for the person getting it, so rejection is less likely.",
   medicines:"Drugs. After a transplant, they calm the body's defences so the new organ is safe.",
   "waiting list":"A list of people waiting for an organ. There are not enough donors for everyone.",
+  "opt out":"Say no. In the UK, adults are donors after they die unless they opt out (say no).",
   kidneys:"Two organs that clean the blood and make urine. You can live with just one."
 };
 const hooks={};
@@ -344,12 +345,12 @@ const scenes=[
    <div class="cards">${qcard("rc-0","⚔️","When the body attacks a new organ, it is called…",[["r","rejection"],["d","digestion"]],"r","The guards say 'not ours!'…")}</div>`},
 
  { tag:"Learn D", learn:true, title:"Problems with transplants",
-   say:"Transplants save lives, but there are problems. There are not enough donors, so people wait on a waiting list. Patients take medicines for the rest of their life. People and families must agree to donate. Quick check question.",
+   say:"Transplants save lives, but there are problems. There are not enough donors, so people wait on a waiting list. Patients take medicines for the rest of their life. In the UK, adults are donors after they die, unless they opt out. Their family is still asked. Quick check question.",
    body:()=>`
    <ul class="points">
      <li><span class="ico">⏳</span><span>Not enough donors. People wait on a ${kw("waiting list")}.</span></li>
      <li><span class="ico">💊</span><span>Recipients take medicines for the rest of their life.</span></li>
-     <li><span class="ico">🤝</span><span>People choose to donate. Families talk about it together.</span></li>
+     <li><span class="ico">📜</span><span>UK law: adults are donors unless they ${kw("opt out")}. Families are still asked.</span></li>
    </ul>
    <table class="tbl"><tr><th>👍 Good things</th><th>⚠️ Problems</th></tr>
      <tr><td>saves lives</td><td>not enough donors</td></tr>
@@ -414,12 +415,13 @@ const scenes=[
  { tag:"Question 5", title:"True or false?",
    say:"Read each sentence. Is it true or false?",
    body:()=>`
-   ${remind([["🫘","You can live with one kidney."],["⏳","There are not enough donors for everyone."]])}
+   ${remind([["🫘","You can live with one kidney. There are not enough donors for everyone."],["📜","UK law: adults are donors unless they opt out (say no). Families are still asked."]])}
    <div class="cards">
      ${qcard("t5-0","🫘","You can live with just one kidney.",[["t","True"],["f","False"]],"t","The dance duet. One can go solo…")}
      ${qcard("t5-1","⏳","There are always enough organs for everyone.",[["t","True"],["f","False"]],"f","Why is there a waiting list?")}
      ${qcard("t5-2","💊","After a transplant, people take medicines for a long time.",[["t","True"],["f","False"]],"t","To keep the guards calm…")}
      ${qcard("t5-3","🎁","The recipient is the person who gives the organ.",[["t","True"],["f","False"]],"f","Recipient Receives…")}
+     ${qcard("t5-4","📜","In the UK, adults are organ donors unless they opt out (say no).",[["t","True"],["f","False"]],"t","Opt out = say no…")}
    </div>`},
 
  { tag:"Question 6", title:"Dottie the dormouse",
